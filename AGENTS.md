@@ -4,7 +4,7 @@
 
 Rocky.C is a personal website and playground for frontend prototypes. It uses Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 4, and Framer Motion. Check `package.json` and `yarn.lock` for dependency versions.
 
-- `/`: animated personal introduction.
+- `/`: landing page with a hero (cursor-watching bear), featured games, about/timeline, and a contact footer.
 - `/about`: profile and contact links.
 - `/games`: game list page; the navigation bar links to it instead of listing each game.
 - `/games/office-politics`: a same-device strategy game for three roles (Boss, Manager, Staff) on 7×7 to 10×10 boards; any role can be handed to a computer opponent.
@@ -17,88 +17,93 @@ The application currently has no API routes, database, authentication, or saved 
 
 ## Project map
 
-| Location                                                      | Responsibility                                                                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `app/layout.tsx`                                              | Shared layout, Inter font, site navigation, and default metadata                                                    |
-| `app/components/PageTransition.tsx`                           | next-transition-router page fades with reduced-motion support; browser Back/Forward navigation is unanimated        |
-| `app/globals.css`                                             | Tailwind import, global styles, and view-transition feature detection                                               |
-| `app/components/`                                             | Shared navigation, logo, and modal components                                                                       |
-| `app/components/SiteMenu.tsx`                                 | Responsive navigation using next-transition-router links and a named React ViewTransition around the site title     |
-| `app/context/ModalContext.tsx`                                | Shared modal state; Office Politics currently uses inline settings and instructions                                 |
-| `app/utils/menu.ts`                                           | Navigation destinations                                                                                             |
-| `app/utils/motion.ts`                                         | Typed, reusable Framer Motion variants                                                                              |
-| `app/games/page.tsx`                                          | Server-rendered game list page and metadata                                                                         |
-| `app/games/components/GamesContent.tsx`                       | Client-rendered game cards linking to each game with next-transition-router                                         |
-| `app/games/components/`                                       | Reusable game UI: `ScaledStage`, `GameOverDialog`, `OverlayBanner`, `ProgressBar`, `DiamondPips`, `ControlHints`    |
-| `app/games/hooks/`                                            | Reusable hooks: `useKeyDown`, `useHeldKeys` (held-key ref), and `useBoardScale` (fit a fixed-size board)            |
-| `app/games/interfaces/GamesTypes.ts`                          | Types for the shared game hooks and components                                                                      |
-| `app/games/utils/keyboard.ts`                                 | Shared `normalizeKey` keyboard normalization                                                                        |
-| `app/games/utils/constants.ts`                                | Game list entries (name, description, href) and list animations; add new games here                                 |
-| `app/games/endless-arena/page.tsx`                            | Client-rendered arena using the game hook                                                                           |
-| `app/games/endless-arena/layout.tsx`                          | Server layout and arena route metadata                                                                              |
-| `app/games/endless-arena/components/character-select/`        | Fighter selection and class stat pips                                                                               |
-| `app/games/endless-arena/components/battlefield/`             | Arena board, combat visuals, enemies, and particles                                                                 |
-| `app/games/endless-arena/components/hud/`                     | Header, health bars, status, controls, and game-state overlays                                                      |
-| `app/games/endless-arena/hooks/useEndlessArena.ts`            | Arena state, screen flow, and animation loop; composes `useArenaControls` and `useBoardScale`                       |
-| `app/games/endless-arena/hooks/useArenaControls.ts`           | Player controls: held arrow/A/S keys in a ref read by the simulation step                                           |
-| `app/games/endless-arena/hooks/useCharacterSelectControls.ts` | Fighter-select controls: ←/→ cycle classes, Enter/Space start                                                       |
-| `app/games/endless-arena/utils/constants.ts`                  | Arena dimensions, fighter classes, enemy stats, and keyboard bindings                                               |
-| `app/games/endless-arena/utils/game.ts`                       | World initialization, progression, combat, geometry, and simulation helpers                                         |
-| `app/games/endless-arena/interfaces/EndlessArenaTypes.ts`     | All custom arena types, including game state and component props                                                    |
-| `app/games/office-politics/page.tsx`                          | Server-rendered page shell, metadata, and game provider                                                             |
-| `app/games/office-politics/components/board/`                 | Board with move/placement highlights, protected-Staff shields, and accessible square labels                         |
-| `app/games/office-politics/components/icons/`                 | Decorative SVG icon components (e.g. the protected-Staff shield); keep inline SVGs here                             |
-| `app/games/office-politics/components/settings/`              | Board size, square size, Senior/round/performance targets, human/computer players, new game                         |
-| `app/games/office-politics/components/game/`                  | Game layout and status chips (round, survival, Seniors, performance, turn)                                          |
-| `app/games/office-politics/components/instructions/`          | Renders the how-to-play sections from `utils/instructions.ts`                                                       |
-| `app/games/office-politics/context/PoliticsContext.tsx`       | Exposes game state and display settings to components                                                               |
-| `app/games/office-politics/hooks/useOfficePolitics.ts`        | React adapter around the pure game engine and settings; composes the AI and controls hooks                          |
-| `app/games/office-politics/hooks/useOfficePoliticsAI.ts`      | Human/computer seat selection and the delayed timer that plays computer turns                                       |
+| Location                                                       | Responsibility                                                                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `app/layout.tsx`                                               | Shared layout, Inter and Bricolage Grotesque fonts, site navigation, metadata                                       |
+| `app/page.tsx`                                                 | Landing page composing the home sections inside its own scroll container                                            |
+| `app/globals.css`                                              | Tailwind import, theme tokens (`cream`, `ink`, `bark`, `font-display`), global styles, view-transition detection    |
+| `app/components/`                                              | Shared navigation, logo, and page transition components                                                             |
+| `app/components/PageTransition.tsx`                            | next-transition-router page fades with reduced-motion support; browser Back/Forward navigation is unanimated        |
+| `app/components/SiteMenu.tsx`                                  | Responsive navigation using next-transition-router links and a named React ViewTransition around the site title     |
+| `app/components/home/`                                         | Landing sections (Hero, Games, About, Contact) and parts: `BearMascot`, `GameCard`, `GameArt`, `TimelineCard`       |
+| `app/components/ui/`                                           | Reusable site UI: `ButtonLink` (internal/external variants), `SectionHeading`/`Eyebrow`, `Tag`                      |
+| `app/components/icons/`                                        | Inline stroke SVG icons (arrow, email, GitHub, Instagram)                                                           |
+| `app/types/react-view-transition.d.ts`                         | Types React's stable `ViewTransition` export, which installed types lack                                            |
+| `app/utils/menu.ts`                                            | Navigation destinations                                                                                             |
+| `app/utils/motion.ts`                                          | Typed, reusable Framer Motion variants                                                                              |
+| `app/utils/home.ts`                                            | Landing data: featured games (tags, blurb, art key), timeline entries, hero animations                              |
+| `app/games/page.tsx`                                           | Server-rendered game list page and metadata                                                                         |
+| `app/games/components/`                                        | Reusable game UI: `ScaledStage`, `GameOverDialog`, `OverlayBanner`, `ProgressBar`, `DiamondPips`, `ControlHints`    |
+| `app/games/components/GamesContent.tsx`                        | Client-rendered game cards linking to each game with next-transition-router                                         |
+| `app/games/hooks/`                                             | Reusable hooks: `useKeyDown`, `useHeldKeys` (held-key ref), and `useBoardScale` (fit a fixed-size board)            |
+| `app/games/interfaces/GamesTypes.ts`                           | Types for the shared game hooks and components                                                                      |
+| `app/games/utils/keyboard.ts`                                  | Shared `normalizeKey` keyboard normalization                                                                        |
+| `app/games/utils/constants.ts`                                 | Game list entries (name, description, href) and list animations; add new games here                                 |
+| `app/games/endless-arena/page.tsx`                             | Client-rendered arena using the game hook                                                                           |
+| `app/games/endless-arena/layout.tsx`                           | Server layout and arena route metadata                                                                              |
+| `app/games/endless-arena/components/character-select/`         | Fighter selection and class stat pips                                                                               |
+| `app/games/endless-arena/components/battlefield/`              | Arena board, combat visuals, enemies, and particles                                                                 |
+| `app/games/endless-arena/components/hud/`                      | Header, health bars, status, controls, and game-state overlays                                                      |
+| `app/games/endless-arena/hooks/useEndlessArena.ts`             | Arena state, screen flow, and animation loop; composes `useArenaControls` and `useBoardScale`                       |
+| `app/games/endless-arena/hooks/useArenaControls.ts`            | Player controls: held arrow/A/S keys in a ref read by the simulation step                                           |
+| `app/games/endless-arena/hooks/useCharacterSelectControls.ts`  | Fighter-select controls: ←/→ cycle classes, Enter/Space start                                                       |
+| `app/games/endless-arena/utils/constants.ts`                   | Arena dimensions, fighter classes, enemy stats, and keyboard bindings                                               |
+| `app/games/endless-arena/utils/game.ts`                        | World initialization, progression, combat, geometry, and simulation helpers                                         |
+| `app/games/endless-arena/interfaces/EndlessArenaTypes.ts`      | All custom arena types, including game state and component props                                                    |
+| `app/games/office-politics/page.tsx`                           | Server-rendered page shell, metadata, and game provider                                                             |
+| `app/games/office-politics/components/board/`                  | Board with move/placement highlights, protected-Staff shields, and accessible square labels                         |
+| `app/games/office-politics/components/icons/`                  | Decorative SVG icon components (e.g. the protected-Staff shield); keep inline SVGs here                             |
+| `app/games/office-politics/components/settings/`               | Board size, square size, Senior/round/performance targets, human/computer players, new game                         |
+| `app/games/office-politics/components/game/`                   | Game layout and status chips (round, survival, Seniors, performance, turn)                                          |
+| `app/games/office-politics/components/instructions/`           | Renders the how-to-play sections from `utils/instructions.ts`                                                       |
+| `app/games/office-politics/context/PoliticsContext.tsx`        | Exposes game state and display settings to components                                                               |
+| `app/games/office-politics/hooks/useOfficePolitics.ts`         | React adapter around the pure game engine and settings; composes the AI and controls hooks                          |
+| `app/games/office-politics/hooks/useOfficePoliticsAI.ts`       | Human/computer seat selection and the delayed timer that plays computer turns                                       |
 | `app/games/office-politics/hooks/useOfficePoliticsControls.ts` | Human board input: square clicks and legal move/placement checks, ignored on computer turns                         |
-| `app/games/office-politics/utils/game.ts`                     | Pure engine: moves, protection, placement, promotion, performance, outcomes, presets                                |
-| `app/games/office-politics/utils/game.test.mjs`               | Node regression tests for game rules                                                                                |
-| `app/games/office-politics/utils/ai.ts`                       | Pure computer opponent: scores legal moves and placements, then plays them through `clickSquare`                    |
-| `app/games/office-politics/utils/ai.test.mjs`                 | Node regression tests for the computer opponent                                                                     |
-| `app/games/office-politics/utils/instructions.ts`             | How-to-play rules text grouped by topic; per-size defaults are read from `BOARD_PRESETS`                            |
-| `app/games/office-politics/interfaces/OfficePoliticsTypes.ts` | Shared game types                                                                                                   |
-| `app/games/barebone-td/page.tsx`                              | Client-rendered tower defense page composing the board and HUD from the game hook                                   |
-| `app/games/barebone-td/layout.tsx`                            | Server layout with route metadata and the dark full-height game frame                                               |
-| `app/games/barebone-td/components/board/`                     | Grid, tower, enemy, and projectile rendering                                                                        |
-| `app/games/barebone-td/components/hud/`                       | Header, tower toolbar, selected-tower panel (upgrade/sell), and game-state overlays                                 |
-| `app/games/barebone-td/hooks/useBareboneTD.ts`                | Mutable world ref and requestAnimationFrame loop on a speed-scaled clock; composes `useTDControls`, `useBoardScale` |
-| `app/games/barebone-td/hooks/useTDControls.ts`                | Player controls: tower selection/placement, upgrade, sell, start wave, and game speed                               |
-| `app/games/barebone-td/utils/constants.ts`                    | Grid size, enemy path, economy, speed steps, and tower definitions                                                  |
-| `app/games/barebone-td/utils/game.ts`                         | Wave planning, tower placement, upgrades, selling, and the simulation step                                          |
-| `app/games/barebone-td/interfaces/BareboneTDTypes.ts`         | Tower, enemy, projectile, and world types                                                                           |
-| `app/games/stepping-stone/page.tsx`                           | Client-rendered crossing page composing the scene, header, overlays, and controls from the game hook                |
-| `app/games/stepping-stone/layout.tsx`                         | Server layout with route metadata and the full-height game frame                                                    |
-| `app/games/stepping-stone/components/board/`                  | Crossing scene, stone columns and buttons, and reduced-motion-aware Framer Motion player jump/fall animation        |
-| `app/games/stepping-stone/components/hud/`                    | Header with score and health, keyboard hints, and the game-over overlay                                             |
-| `app/games/stepping-stone/hooks/useSteppingStone.ts`          | React adapter around the pure engine: world state, best score, and checkpoint-toast timer                           |
-| `app/games/stepping-stone/hooks/useSteppingStoneControls.ts`  | Player controls: ArrowUp/W and ArrowDown/S choose a stone                                                           |
-| `app/games/stepping-stone/hooks/useSceneColumns.ts`           | Responsive visible-column count (three narrow, five at `lg`) via `matchMedia`                                       |
-| `app/games/stepping-stone/utils/constants.ts`                 | Animation durations, column counts, and scene layout anchors                                                        |
-| `app/games/stepping-stone/utils/game.ts`                      | Health and checkpoint constants, jump resolution, falls, checkpoint rewinds, and healing                            |
-| `app/games/stepping-stone/utils/game.test.mjs`                | Node regression tests for the crossing engine                                                                       |
-| `app/games/stepping-stone/utils/keyboard.ts`                  | ArrowUp/W, ArrowDown/S stone bindings                                                                               |
-| `app/games/stepping-stone/interfaces/SteppingStoneTypes.ts`   | World, phase, and component prop types                                                                              |
-| `app/games/dr-dual/page.tsx`                                  | Client-rendered duel page composing the header, status bars, arena, and ability bar from the game hook              |
-| `app/games/dr-dual/layout.tsx`                                | Server layout with route metadata and the scrollable full-height game frame                                         |
-| `app/games/dr-dual/components/arena/`                         | Arena board with pointer handlers, Doctor sprites, burn aura, cleavers, aim guide, and damage numbers                |
-| `app/games/dr-dual/components/hud/`                           | Header, health/round/status bars, Q/W/E/R ability buttons with cooldowns, and round/match overlays                  |
-| `app/games/dr-dual/components/setup/`                         | Ability overview and CPU difficulty selection                                                                       |
-| `app/games/dr-dual/hooks/useDrDual.ts`                        | Screen flow, match start, session record; composes the loop, board scale, and controls hooks                        |
-| `app/games/dr-dual/hooks/useDualGameLoop.ts`                  | requestAnimationFrame loop, per-run CPU brain, simulation step, match-over report                                   |
-| `app/games/dr-dual/hooks/usePlayerControls.ts`                | Player controls: mouse move/attack orders, cursor aim, Q/W/E/R keys, ability buttons                                |
-| `app/games/dr-dual/utils/game.ts`                             | World setup and the move/attack/cast commands                                                                       |
-| `app/games/dr-dual/utils/simulation.ts`                       | Simulation `step`: timers, regen, burn, movement, melee, cleavers, and round resolution                             |
-| `app/games/dr-dual/utils/ai.ts`                               | CPU opponent that issues the same commands as the player, tuned per difficulty                                      |
-| `app/games/dr-dual/utils/constants.ts`                        | Arena, fighter, and ability constants; ability descriptions, cooldown display values, and CPU difficulty profiles   |
-| `app/games/dr-dual/utils/helpers.ts`                          | Vector math, ability damage/heal formulas, move speed, ability readiness, and damage-number floaters                |
-| `app/games/dr-dual/utils/keyboard.ts`                         | Q/W/E/R key mapping that ignores repeats and modifier shortcuts                                                     |
-| `app/games/dr-dual/utils/game.test.mjs`                       | Node regression tests for the duel engine                                                                           |
-| `app/games/dr-dual/interfaces/DrDualTypes.ts`                 | World, fighter, CPU, and component prop types                                                                       |
-| `public/`                                                     | SVG game pieces, social icons, and other static assets                                                              |
+| `app/games/office-politics/utils/game.ts`                      | Pure engine: moves, protection, placement, promotion, performance, outcomes, presets                                |
+| `app/games/office-politics/utils/game.test.mjs`                | Node regression tests for game rules                                                                                |
+| `app/games/office-politics/utils/ai.ts`                        | Pure computer opponent: scores legal moves and placements, then plays them through `clickSquare`                    |
+| `app/games/office-politics/utils/ai.test.mjs`                  | Node regression tests for the computer opponent                                                                     |
+| `app/games/office-politics/utils/instructions.ts`              | How-to-play rules text grouped by topic; per-size defaults are read from `BOARD_PRESETS`                            |
+| `app/games/office-politics/interfaces/OfficePoliticsTypes.ts`  | Shared game types                                                                                                   |
+| `app/games/barebone-td/page.tsx`                               | Client-rendered tower defense page composing the board and HUD from the game hook                                   |
+| `app/games/barebone-td/layout.tsx`                             | Server layout with route metadata and the dark full-height game frame                                               |
+| `app/games/barebone-td/components/board/`                      | Grid, tower, enemy, and projectile rendering                                                                        |
+| `app/games/barebone-td/components/hud/`                        | Header, tower toolbar, selected-tower panel (upgrade/sell), and game-state overlays                                 |
+| `app/games/barebone-td/hooks/useBareboneTD.ts`                 | Mutable world ref and requestAnimationFrame loop on a speed-scaled clock; composes `useTDControls`, `useBoardScale` |
+| `app/games/barebone-td/hooks/useTDControls.ts`                 | Player controls: tower selection/placement, upgrade, sell, start wave, and game speed                               |
+| `app/games/barebone-td/utils/constants.ts`                     | Grid size, enemy path, economy, speed steps, and tower definitions                                                  |
+| `app/games/barebone-td/utils/game.ts`                          | Wave planning, tower placement, upgrades, selling, and the simulation step                                          |
+| `app/games/barebone-td/interfaces/BareboneTDTypes.ts`          | Tower, enemy, projectile, and world types                                                                           |
+| `app/games/stepping-stone/page.tsx`                            | Client-rendered crossing page composing the scene, header, overlays, and controls from the game hook                |
+| `app/games/stepping-stone/layout.tsx`                          | Server layout with route metadata and the full-height game frame                                                    |
+| `app/games/stepping-stone/components/board/`                   | Crossing scene, stone columns and buttons, and reduced-motion-aware Framer Motion player jump/fall animation        |
+| `app/games/stepping-stone/components/hud/`                     | Header with score and health, keyboard hints, and the game-over overlay                                             |
+| `app/games/stepping-stone/hooks/useSteppingStone.ts`           | React adapter around the pure engine: world state, best score, and checkpoint-toast timer                           |
+| `app/games/stepping-stone/hooks/useSteppingStoneControls.ts`   | Player controls: ArrowUp/W and ArrowDown/S choose a stone                                                           |
+| `app/games/stepping-stone/hooks/useSceneColumns.ts`            | Responsive visible-column count (three narrow, five at `lg`) via `matchMedia`                                       |
+| `app/games/stepping-stone/utils/constants.ts`                  | Animation durations, column counts, and scene layout anchors                                                        |
+| `app/games/stepping-stone/utils/game.ts`                       | Health and checkpoint constants, jump resolution, falls, checkpoint rewinds, and healing                            |
+| `app/games/stepping-stone/utils/game.test.mjs`                 | Node regression tests for the crossing engine                                                                       |
+| `app/games/stepping-stone/utils/keyboard.ts`                   | ArrowUp/W, ArrowDown/S stone bindings                                                                               |
+| `app/games/stepping-stone/interfaces/SteppingStoneTypes.ts`    | World, phase, and component prop types                                                                              |
+| `app/games/dr-dual/page.tsx`                                   | Client-rendered duel page composing the header, status bars, arena, and ability bar from the game hook              |
+| `app/games/dr-dual/layout.tsx`                                 | Server layout with route metadata and the scrollable full-height game frame                                         |
+| `app/games/dr-dual/components/arena/`                          | Arena board with pointer handlers, Doctor sprites, burn aura, cleavers, aim guide, and damage numbers               |
+| `app/games/dr-dual/components/hud/`                            | Header, health/round/status bars, Q/W/E/R ability buttons with cooldowns, and round/match overlays                  |
+| `app/games/dr-dual/components/setup/`                          | Ability overview and CPU difficulty selection                                                                       |
+| `app/games/dr-dual/hooks/useDrDual.ts`                         | Screen flow, match start, session record; composes the loop, board scale, and controls hooks                        |
+| `app/games/dr-dual/hooks/useDualGameLoop.ts`                   | requestAnimationFrame loop, per-run CPU brain, simulation step, match-over report                                   |
+| `app/games/dr-dual/hooks/usePlayerControls.ts`                 | Player controls: mouse move/attack orders, cursor aim, Q/W/E/R keys, ability buttons                                |
+| `app/games/dr-dual/utils/game.ts`                              | World setup and the move/attack/cast commands                                                                       |
+| `app/games/dr-dual/utils/simulation.ts`                        | Simulation `step`: timers, regen, burn, movement, melee, cleavers, and round resolution                             |
+| `app/games/dr-dual/utils/ai.ts`                                | CPU opponent that issues the same commands as the player, tuned per difficulty                                      |
+| `app/games/dr-dual/utils/constants.ts`                         | Arena, fighter, and ability constants; ability descriptions, cooldown display values, and CPU difficulty profiles   |
+| `app/games/dr-dual/utils/helpers.ts`                           | Vector math, ability damage/heal formulas, move speed, ability readiness, and damage-number floaters                |
+| `app/games/dr-dual/utils/keyboard.ts`                          | Q/W/E/R key mapping that ignores repeats and modifier shortcuts                                                     |
+| `app/games/dr-dual/utils/game.test.mjs`                        | Node regression tests for the duel engine                                                                           |
+| `app/games/dr-dual/interfaces/DrDualTypes.ts`                  | World, fighter, CPU, and component prop types                                                                       |
+| `public/`                                                      | SVG game pieces, social icons, and other static assets                                                              |
 
 ## Development and verification
 
@@ -107,22 +112,22 @@ Run commands from the repository root. `yarn.lock` is the tracked lockfile; use 
 The following commands use installed local dependencies:
 
 ```sh
-npm run dev                         # Development server on localhost:3000
-npm run format                      # Format all supported source and documentation files with Prettier
-node --test app/games/office-politics/utils/game.test.mjs   # Office Politics engine regression tests
-node --test app/games/office-politics/utils/ai.test.mjs     # Office Politics computer opponent tests
-node --test app/games/stepping-stone/utils/game.test.mjs    # Stepping Stone engine regression tests
-node --test app/games/dr-dual/utils/game.test.mjs     # Dr. Dual engine regression tests
-node node_modules/typescript/bin/tsc --noEmit
-node node_modules/eslint/bin/eslint.js app
-npm run build                      # Production compilation and static generation
-npm run start                      # Serve the completed production build
+npm run dev                                               # Development server on localhost:3000
+npm run format                                            # Format source and documentation files with Prettier
+node --test app/games/office-politics/utils/game.test.mjs # Office Politics engine regression tests
+node --test app/games/office-politics/utils/ai.test.mjs   # Office Politics computer opponent tests
+node --test app/games/stepping-stone/utils/game.test.mjs  # Stepping Stone engine regression tests
+node --test app/games/dr-dual/utils/game.test.mjs         # Dr. Dual engine regression tests
+node node_modules/typescript/bin/tsc --noEmit             # Type check
+node node_modules/eslint/bin/eslint.js app                # Lint
+npm run build                                             # Production compilation and static generation
+npm run start                                             # Serve the completed production build
 ```
 
 - The engine test files import TypeScript directly from `.mjs`; use a Node runtime with native TypeScript stripping enabled. They have been verified with Node 26.7.0. The repository does not currently pin Node via `engines` or a version file.
 - The `package.json` `lint` script invokes `next lint`, which Next.js 16 removed; use the direct ESLint command above. The `test:office-politics` script still points at the old `app/office-politics/` path and fails until it is updated to `app/games/office-politics/`, so run the test file directly as shown.
 - On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm.ps1`.
-- `next/font/google` loads Inter; a fresh build may need network access to fetch the font.
+- `next/font/google` loads Inter and Bricolage Grotesque; a fresh build may need network access to fetch the fonts.
 - For game-logic changes, run that game's engine tests, type check, lint, and build. Add regression coverage for changed behavior rather than duplicating implementation details.
 - Only run the test file for the game folder you are working on (for example, `node --test app/games/<name>/utils/game.test.mjs`). Do not run, edit, or otherwise touch test files belonging to other games.
 - For UI changes, check desktop and narrow mobile layouts, keyboard interaction, game status announcements, and browser runtime errors. Large boards should scroll inside their panel without overflowing the page.
@@ -165,7 +170,7 @@ Keep `game.ts`, `ai.ts`, their tests, and the rules text in `utils/instructions.
 
 ## Stepping Stone invariants
 
-Keep `game.ts`, `simulation.ts`, their tests, and the board animations consistent when changing rules.
+Keep `game.ts`, its tests, and the board animations consistent when changing rules.
 
 - Each step offers a top and bottom stone; one side, chosen at random, is stable. Choosing a stone only starts the jump (`jumping`), and the outcome is decided in `landJump` when the player's landing animation finishes.
 - A stable landing advances `stonesCrossed`, updates `furthest`, and picks a new stable side. Every tenth stone since the last checkpoint is a checkpoint: health refills to five and `justHealed` shows a brief toast.
