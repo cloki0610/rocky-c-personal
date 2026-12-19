@@ -6,10 +6,10 @@ import PoliticsGameState from "./PoliticsGameState";
 
 export default function OfficePoliticsGame() {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr] xl:grid-cols-[260px_minmax(0,1fr)_300px] xl:grid-rows-1">
       <section
         aria-label="Game"
-        className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6"
+        className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 lg:row-span-2 xl:col-start-2 xl:row-span-1 xl:row-start-1"
       >
         <div className="mb-5 flex flex-col items-start justify-between gap-3">
           <p className="text-sm font-semibold uppercase tracking-widest text-slate-500">
@@ -29,7 +29,7 @@ export default function OfficePoliticsGame() {
           when no Staff remain.
         </p>
       </section>
-      <aside className="space-y-6">
+      <aside className="space-y-6 xl:col-start-3 xl:row-start-1">
         <section className="rounded-2xl border border-slate-200 p-5">
           <h2 className="text-lg font-semibold">Players</h2>
           <PlayerSetting />
@@ -47,13 +47,13 @@ export default function OfficePoliticsGame() {
             target for that size. Square size only changes the display.
           </p>
         </section>
-        <details className="rounded-2xl border border-slate-200 p-5">
-          <summary className="mb-3 cursor-pointer text-lg font-semibold">
-            How to play
-          </summary>
-          <PoliticsInstructions />
-        </details>
       </aside>
+      <details className="rounded-2xl border border-slate-200 p-5 lg:col-start-2 xl:col-start-1 xl:row-start-1">
+        <summary className="mb-3 cursor-pointer text-lg font-semibold">
+          How to play
+        </summary>
+        <PoliticsInstructions />
+      </details>
     </div>
   );
 }
