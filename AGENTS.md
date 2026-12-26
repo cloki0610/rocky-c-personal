@@ -24,10 +24,10 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/globals.css`                                              | Tailwind import, theme tokens (`cream`, `ink`, `bark`, `font-display`), global styles, view-transition detection    |
 | `app/components/`                                              | Shared navigation, logo, and page transition components                                                             |
 | `app/components/PageTransition.tsx`                            | next-transition-router page fades with reduced-motion support; browser Back/Forward navigation is unanimated        |
-| `app/components/SiteMenu.tsx`                                  | Responsive navigation using next-transition-router links and a named React ViewTransition around the site title     |
+| `app/components/SiteMenu.tsx`                                  | Cream 6rem navigation (page layouts subtract it), current-page state, overlay mobile menu, title ViewTransition     |
 | `app/components/home/`                                         | Landing sections (Hero, Games, About, Contact) and parts: `BearMascot`, `GameCard`, `GameArt`, `TimelineCard`       |
 | `app/components/ui/`                                           | Reusable site UI: `ButtonLink` (internal/external variants), `SectionHeading`/`Eyebrow`, `Tag`                      |
-| `app/components/icons/`                                        | Inline stroke SVG icons (arrow, email, GitHub, Instagram)                                                           |
+| `app/components/icons/`                                        | Inline stroke SVG icons (arrow, email, GitHub, Instagram, menu, close)                                              |
 | `app/types/react-view-transition.d.ts`                         | Types React's stable `ViewTransition` export, which installed types lack                                            |
 | `app/utils/menu.ts`                                            | Navigation destinations                                                                                             |
 | `app/utils/motion.ts`                                          | Typed, reusable Framer Motion variants                                                                              |

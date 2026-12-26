@@ -45,3 +45,15 @@ export const InstagramIcon = (props: IconProps) => (
     <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
   </StrokeIcon>
 );
+
+export const MenuIcon = (props: IconProps) => (
+  <StrokeIcon {...props}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </StrokeIcon>
+);
+
+export const CloseIcon = (props: IconProps) => (
+  <StrokeIcon {...props}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </StrokeIcon>
+);
