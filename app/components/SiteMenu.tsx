@@ -1,114 +1,92 @@
 "use client";
-import { useState, ViewTransition } from "react";
+import { useRef, useState, ViewTransition, type KeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
 import { Link } from "next-transition-router";
 import { AnimatePresence, motion } from "framer-motion";
 
+import { CloseIcon, MenuIcon } from "./icons";
 import SiteLogo from "./SiteLogo";
 import menuItem from "../utils/menu";
 
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bark";
+
+const linkColors = (active: boolean) =>
+  active ? "bg-bark text-white" : "text-ink hover:bg-chip";
+
 const SiteMenu = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const path = usePathname();
 
-  const toggleMenu = () => {
-    setIsMenuOpen((open) => !open);
+  const closeMenu = () => setIsMenuOpen(false);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !isMenuOpen) return;
+    closeMenu();
+    menuButton.current?.focus();
   };
 
+  // A section stays highlighted on its child pages, such as a game under /games.
+  const isActive = (url: string) => path === url || path.startsWith(`${url}/`);
+  const ariaCurrent = (url: string) =>
+    path === url ? "page" : isActive(url) ? "true" : undefined;
+
   return (
-    <nav className="bg-black text-white shadow-md sticky top-0 z-10">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-24">
-          {/* Logo and site name */}
-          <div className="flex-shrink-0">
-            <Link
-              href="/"
-              className="flex items-center"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              <SiteLogo />
-              {path !== "/" && (
-                <ViewTransition name="site-title">
-                  <span className="text-3xl text-[#8d6e63] font-bold">
-                    Rocky.C
-                  </span>
-                </ViewTransition>
-              )}
-            </Link>
-          </div>
-
-          {/* Desktop menu */}
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-center space-x-4 text-xl">
-              {menuItem.map((item, i) => (
-                <Link
-                  key={`${item.name}-${i}`}
-                  href={item.url}
-                  className="px-3 py-2 rounded-md font-medium hover:bg-gray-800 hover:text-white transition-colors duration-300"
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden">
-            <button
-              onClick={toggleMenu}
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 focus:outline-none
-              focus:ring-2 focus:ring-inset focus:ring-white transition-colors duration-300"
-              aria-expanded={isMenuOpen}
-              aria-controls="mobile-site-menu"
-            >
-              <span className="sr-only">
-                {isMenuOpen ? "Close" : "Open"} main menu
+    <nav
+      aria-label="Main"
+      onKeyDown={handleKeyDown}
+      className="sticky top-0 z-60 border-b border-line bg-cream text-ink"
+    >
+      <div className="mx-auto flex h-[calc(6rem-1px)] max-w-[1180px] items-center justify-between px-6">
+        <Link
+          href="/"
+          aria-label="Rocky.C home"
+          onClick={closeMenu}
+          className={`flex items-center gap-2.5 rounded-full ${focusRing}`}
+        >
+          <SiteLogo size={60} />
+          {path !== "/" && (
+            <ViewTransition name="site-title">
+              <span className="font-display text-3xl font-extrabold tracking-tight text-bark">
+                Rocky.C
               </span>
-              {/* Icon when menu is closed */}
-              {!isMenuOpen ? (
-                <motion.svg
-                  className="block h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </motion.svg>
-              ) : (
-                /* Icon when menu is open */
-                <motion.svg
-                  className="block h-6 w-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                  whileHover={{ scale: 1.1, rotate: 90 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </motion.svg>
-              )}
-            </button>
-          </div>
-        </div>
+            </ViewTransition>
+          )}
+        </Link>
+
+        {/* Desktop menu */}
+        <ul className="hidden items-center gap-2 md:flex">
+          {menuItem.map(({ name, url }) => (
+            <li key={url}>
+              <Link
+                href={url}
+                aria-current={ariaCurrent(url)}
+                className={`inline-flex min-h-11 items-center rounded-full px-5 text-base font-semibold transition-colors ${focusRing} ${linkColors(isActive(url))}`}
+              >
+                {name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {/* Mobile menu button */}
+        <button
+          ref={menuButton}
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-site-menu"
+          className={`inline-flex size-12 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink transition-colors hover:bg-sand md:hidden ${focusRing}`}
+        >
+          <span className="sr-only">
+            {isMenuOpen ? "Close" : "Open"} main menu
+          </span>
+          {isMenuOpen ? <CloseIcon size={22} /> : <MenuIcon size={22} />}
+        </button>
       </div>
 
-      {/* Mobile menu, show/hide based on menu state */}
+      {/* Mobile menu overlays the page so game boards keep their size */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
@@ -116,27 +94,23 @@ const SiteMenu = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="md:hidden overflow-hidden"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute inset-x-0 top-full overflow-hidden border-b border-line bg-cream shadow-lg md:hidden"
           >
-            <div className="px-2 pt-2 pb-3 space-y-1 bg-black">
-              {menuItem.map((item, i) => (
-                <Link
-                  key={`${item.name}-m-${i}`}
-                  href={item.url}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <motion.span
-                    initial={{ x: -20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: i * 0.1 }}
-                    className="block px-3 py-2 rounded-md text-base font-medium hover:bg-[#8d6e63] transition-colors duration-300"
+            <ul className="flex flex-col gap-1.5 px-6 py-4">
+              {menuItem.map(({ name, url }) => (
+                <li key={url}>
+                  <Link
+                    href={url}
+                    onClick={closeMenu}
+                    aria-current={ariaCurrent(url)}
+                    className={`flex min-h-12 items-center rounded-full px-5 text-base font-semibold transition-colors ${focusRing} ${linkColors(isActive(url))}`}
                   >
-                    {item.name}
-                  </motion.span>
-                </Link>
+                    {name}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </motion.div>
         )}
       </AnimatePresence>
