@@ -1,5 +1,10 @@
 import { games } from "@/app/games/utils/constants";
 import { fadeIn } from "@/app/utils/motion";
+import {
+  buildUpdateLog,
+  type Milestone,
+  type TimelineEntry,
+} from "@/app/utils/updateLog";
 
 export type GameArtKey = "office-politics" | "dr-dual" | "endless-arena";
 
@@ -8,11 +13,6 @@ export type FeaturedGame = {
   tags: string[];
   blurb: string;
   art: GameArtKey;
-};
-
-export type TimelineEntry = {
-  when: string;
-  what: string;
 };
 
 export const featuredGames: FeaturedGame[] = [
@@ -51,13 +51,20 @@ export const otherGames = games.filter(
   (game) => !featuredGames.some((featured) => featured.href === game.href),
 );
 
-export const timeline: TimelineEntry[] = [
-  { when: "Now", what: "Bringing AI into small web experiments" },
+const UPDATE_LOG_ROWS = 6;
+
+// New games are added to the log from their `addedOn` date in the games list;
+// only list updates that are not a new game here.
+const milestones: Milestone[] = [
   {
-    when: "Oct 2026",
+    date: "2026-10-09",
     what: "Office Politics alpha 2.0 — computer opponents for every role",
   },
-  { when: "Sep 2026", what: "Shipped Dr. Dual and Stepping Stone" },
+];
+
+export const timeline: TimelineEntry[] = [
+  { when: "Now", what: "Bringing AI into small web experiments" },
+  ...buildUpdateLog(games, milestones, UPDATE_LOG_ROWS),
 ];
 
 export const homeAnimations = {

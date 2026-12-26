@@ -1,5 +1,5 @@
 import { Eyebrow } from "@/app/components/ui/SectionHeading";
-import type { TimelineEntry } from "@/app/utils/home";
+import type { TimelineEntry } from "@/app/utils/updateLog";
 
 type TimelineCardProps = {
   title: string;
