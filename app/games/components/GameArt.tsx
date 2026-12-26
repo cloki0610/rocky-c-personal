@@ -107,6 +107,24 @@ const artwork: Record<GameArtKey, Artwork> = {
       </>
     ),
   },
+  "tower-stack": {
+    background: "#6b4a3a",
+    art: (
+      <>
+        <rect x="56" y="96" width="88" height="18" rx="4" fill="#e9b872" />
+        <rect x="56" y="74" width="80" height="18" rx="4" fill="#f2e3c9" />
+        <rect x="66" y="52" width="70" height="18" rx="4" fill="#9fd8c8" />
+        <rect x="104" y="14" width="70" height="18" rx="4" fill="#e98a72" />
+        <path
+          d="M92 23 H64"
+          stroke="#f2e3c9"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="4 6"
+        />
+      </>
+    ),
+  },
   "endless-arena": {
     background: "#3d5a45",
     art: (

@@ -6,17 +6,8 @@ export type GameArtKey =
   | "endless-arena"
   | "barebone-td"
   | "stepping-stone"
-  | "dr-dual";
-
-/* an entry in the /games list */
-export interface GameEntry {
-  name: string;
-  description: string;
-  href: string;
-  tags?: string[];
-  /* cards without a cover illustration show a generic one */
-  art?: GameArtKey;
-}
+  | "dr-dual"
+  | "tower-stack";
 
 /* keys currently held down, keyed by normalized key name */
 export type KeyState = Partial<Record<string, boolean>>;
@@ -101,3 +92,17 @@ export interface ControlHintsProps {
   /* trailing content such as a menu button */
   children?: ReactNode;
 }
+
+/** ISO calendar date, for example "2026-09-30". */
+export type ReleaseDate = `${number}-${number}-${number}`;
+
+export type GameEntry = {
+  name: string;
+  description: string;
+  href: string;
+  /** Date the game joined the hub; feeds the update log in the About section. */
+  addedOn: ReleaseDate;
+  tags?: string[];
+  /** Cards without a cover illustration show a generic one. */
+  art?: GameArtKey;
+};

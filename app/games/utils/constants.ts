@@ -9,6 +9,7 @@ export const games: GameEntry[] = [
     href: "/games/office-politics",
     tags: ["Strategy", "3 players"],
     art: "office-politics",
+    addedOn: "2025-04-09",
   },
   {
     name: "Endless Arena",
@@ -17,6 +18,7 @@ export const games: GameEntry[] = [
     href: "/games/endless-arena",
     tags: ["Survival", "Keyboard"],
     art: "endless-arena",
+    addedOn: "2026-09-13",
   },
   {
     name: "Tower Defense",
@@ -25,6 +27,7 @@ export const games: GameEntry[] = [
     href: "/games/barebone-td",
     tags: ["Tower defense", "Mouse"],
     art: "barebone-td",
+    addedOn: "2026-09-20",
   },
   {
     name: "Stepping Stone",
@@ -33,6 +36,7 @@ export const games: GameEntry[] = [
     href: "/games/stepping-stone",
     tags: ["Endless", "Keyboard or mouse"],
     art: "stepping-stone",
+    addedOn: "2026-09-24",
   },
   {
     name: "Dr. Dual",
@@ -41,6 +45,16 @@ export const games: GameEntry[] = [
     href: "/games/dr-dual",
     tags: ["Arena duel", "Mouse + QWER"],
     art: "dr-dual",
+    addedOn: "2026-09-30",
+  },
+  {
+    name: "Tower Stack",
+    description:
+      "Drop sliding slabs onto a growing tower. Anything that overhangs is sliced off, so time each drop — land three perfect drops in a row to win some width back.",
+    href: "/games/tower-stack",
+    tags: ["Timing", "One button"],
+    art: "tower-stack",
+    addedOn: "2026-12-26",
   },
 ];
 

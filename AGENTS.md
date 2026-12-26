@@ -12,8 +12,9 @@ Rocky.C is a personal website and playground for frontend prototypes. It uses Ne
 - `/games/barebone-td`: an endless-wave tower defense game with three tower types, upgrades, selling, and 1x-10x speed control.
 - `/games/stepping-stone`: an endless bridge-crossing game where the player picks the stable top or bottom stone, loses health on wrong guesses, and heals at checkpoints every ten stones.
 - `/games/dr-dual`: a best-of-three Doctor Fighter mirror duel against a computer opponent (Easy/Normal/Hard). The mouse moves and attacks; Q/W/E/R cast abilities toward the cursor. Only player-vs-computer exists; the engine is player-agnostic so a local two-player mode can reuse it.
+- `/games/tower-stack`: a one-button timing game where a slab slides across the top of a tower; dropping it trims any overhang, a miss ends the run, and three perfect drops in a row widen the tower again.
 
-The application currently has no API routes, database, authentication, or saved game persistence. Office Politics state, the Barebone TD best-wave score, the Stepping Stone best distance, and the Dr. Dual win/loss record live in React memory and reset on reload.
+The application currently has no API routes, database, authentication, or saved game persistence. Office Politics state, the Barebone TD best-wave score, the Stepping Stone best distance, the Dr. Dual win/loss record, and the Tower Stack best height live in React memory and reset on reload.
 
 ## Project map
 
@@ -31,14 +32,15 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/types/react-view-transition.d.ts`                         | Types React's stable `ViewTransition` export, which installed types lack                                            |
 | `app/utils/menu.ts`                                            | Navigation destinations                                                                                             |
 | `app/utils/motion.ts`                                          | Typed, reusable Framer Motion variants                                                                              |
-| `app/utils/home.ts`                                            | Landing data: timeline entries, hero animations                                                                     |
+| `app/utils/home.ts`                                            | Landing data: update-log milestones, hero animations                                                                |
+| `app/utils/updateLog.ts`                                       | Builds the About section update log from the games list and milestones                                              |
 | `app/games/page.tsx`                                           | Server-rendered game list page and metadata                                                                         |
 | `app/games/components/`                                        | Reusable game UI: `ScaledStage`, `GameOverDialog`, `OverlayBanner`, `ProgressBar`, `DiamondPips`, `ControlHints`    |
 | `app/games/components/GamesContent.tsx`                        | The /games section: heading and a `GameCard` (with `GameArt` cover) for every entry in the game list                |
 | `app/games/hooks/`                                             | Reusable hooks: `useKeyDown`, `useHeldKeys` (held-key ref), and `useBoardScale` (fit a fixed-size board)            |
 | `app/games/interfaces/GamesTypes.ts`                           | Types for the game list entries and the shared game hooks and components                                            |
 | `app/games/utils/keyboard.ts`                                  | Shared `normalizeKey` keyboard normalization                                                                        |
-| `app/games/utils/constants.ts`                                 | Game list entries (name, description, href, optional tags and art) and list animations; add new games here          |
+| `app/games/utils/constants.ts`                                 | Game list entries (name, description, href, addedOn, optional tags and art) and list animations; add games here     |
 | `app/games/endless-arena/page.tsx`                             | Client-rendered arena using the game hook                                                                           |
 | `app/games/endless-arena/layout.tsx`                           | Server layout and arena route metadata                                                                              |
 | `app/games/endless-arena/components/character-select/`         | Fighter selection and class stat pips                                                                               |
@@ -103,6 +105,17 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/games/dr-dual/utils/keyboard.ts`                          | Q/W/E/R key mapping that ignores repeats and modifier shortcuts                                                     |
 | `app/games/dr-dual/utils/game.test.mjs`                        | Node regression tests for the duel engine                                                                           |
 | `app/games/dr-dual/interfaces/DrDualTypes.ts`                  | World, fighter, CPU, and component prop types                                                                       |
+| `app/games/tower-stack/page.tsx`                               | Client-rendered stacking page composing the header, stage, overlays, and control hints from the game hook           |
+| `app/games/tower-stack/layout.tsx`                             | Server layout with route metadata and the scrollable full-height game frame                                         |
+| `app/games/tower-stack/components/board/`                      | `ScaledStage` stage with the camera, blocks, falling debris, perfect toast, ready banner, and the stage drop button |
+| `app/games/tower-stack/components/hud/`                        | Header with height/best, perfect-streak pips, speed meter, control hints, and the game-over dialog                  |
+| `app/games/tower-stack/hooks/useTowerStack.ts`                 | World state, best height, requestAnimationFrame slide loop; composes `useTowerStackControls` and `useBoardScale`    |
+| `app/games/tower-stack/hooks/useTowerStackControls.ts`         | Player controls: Space/Enter/ArrowDown start and drop, Enter restarts after a topple                                |
+| `app/games/tower-stack/utils/constants.ts`                     | Stage height, block height, camera row, animation durations, and block colors                                       |
+| `app/games/tower-stack/utils/game.ts`                          | Stage width, perfect/grow/speed constants, slab movement, drops, trimming, growth, and game over                    |
+| `app/games/tower-stack/utils/game.test.mjs`                    | Node regression tests for the stacking engine                                                                       |
+| `app/games/tower-stack/utils/keyboard.ts`                      | Drop and restart key bindings                                                                                       |
+| `app/games/tower-stack/interfaces/TowerStackTypes.ts`          | World, block, debris, drop result, and component prop types                                                         |
 | `public/`                                                      | SVG game pieces, social icons, and other static assets                                                              |
 
 ## Development and verification
@@ -114,10 +127,12 @@ The following commands use installed local dependencies:
 ```sh
 npm run dev                                               # Development server on localhost:3000
 npm run format                                            # Format source and documentation files with Prettier
+node --test app/utils/updateLog.test.mjs                  # Update log tests
 node --test app/games/office-politics/utils/game.test.mjs # Office Politics engine regression tests
 node --test app/games/office-politics/utils/ai.test.mjs   # Office Politics computer opponent tests
 node --test app/games/stepping-stone/utils/game.test.mjs  # Stepping Stone engine regression tests
 node --test app/games/dr-dual/utils/game.test.mjs         # Dr. Dual engine regression tests
+node --test app/games/tower-stack/utils/game.test.mjs     # Tower Stack engine regression tests
 node node_modules/typescript/bin/tsc --noEmit             # Type check
 node node_modules/eslint/bin/eslint.js app                # Lint
 npm run build                                             # Production compilation and static generation
@@ -189,13 +204,23 @@ Keep `game.ts`, `simulation.ts`, their tests, the ability descriptions in `const
 - A knockout ends the round; a double knockout is a draw that awards no round. The first fighter to two round wins takes the match. Each round starts with a countdown and full health, cooldowns, and positions.
 - The CPU acts only through `commandMove`, `commandAttack`, and `castAbility`, so it follows the same rules as the player.
 
+## Tower Stack invariants
+
+Keep `game.ts`, its tests, and the control hints consistent when changing rules.
+
+- The base block is 160px wide, centred on a 320px stage. The run starts in `ready`; the first press starts sliding and later presses drop. Engine actions called in the wrong phase return the world unchanged.
+- The moving slab is always as wide as the top block, bounces between the stage edges, and enters from the left on even rows and from the right on odd rows. Its speed rises with height up to `MAX_SPEED`; `tick` caps a frame at `MAX_TICK_SECONDS`.
+- A drop within `PERFECT_TOLERANCE` (4px) of the block below snaps into place and adds to the combo. Every `PERFECT_STREAK` (3) consecutive perfect drops widens the new block by `GROW_AMOUNT`, never beyond the base width or off the stage.
+- Any other overlapping drop keeps only the overlap, resets the combo, and turns the overhang into debris. A drop with no overlap ends the run without adding a block.
+- The score is the number of blocks above the base. The best height is kept in React memory only.
+
 ## Change conventions
 
 - Inspect the working tree before editing and preserve unrelated user changes.
 - Keep player input in a dedicated controls hook per game (for example `useTDControls`), built on the shared hooks in `app/games/hooks/`, and compose it from the game's main hook. Put UI used by more than one game in `app/games/components/`.
 - Keep rules in the pure engine and UI concerns in components. Use functional React state updates; do not mutate prior boards, rows, or pieces, or maintain duplicate piece-count and staff-location state.
 - Keep route metadata in server components. Add `"use client"` at interactive boundaries that need hooks, context, or browser APIs.
-- New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. `tags` and `art` are optional there; to give a game its own cover, add a key to `GameArtKey` and an illustration in `app/games/components/GameArt.tsx`, otherwise a generic cover is shown. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
+- New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. Set its required `addedOn` to the date the game is added (`"YYYY-MM-DD"`): the update log in the landing page's About section is built from it, so do not write log rows for new games by hand. The type check and build fail when `addedOn` is missing. Log other notable updates as `milestones` in `app/utils/home.ts`. In a game list entry, `tags` and `art` are optional; to give a game its own cover, add a key to `GameArtKey` and an illustration in `app/games/components/GameArt.tsx`, otherwise a generic cover is shown. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
 - Follow existing TypeScript and Tailwind conventions. The `@/` alias resolves from the repository root. Prefer existing components and SVG assets before adding dependencies.
 - Preserve semantic buttons, accessible square labels, visible focus, and live game-status updates. Do not make color the only indication of an available action.
 - Keep animation helpers typed against Framer Motion. Use next-transition-router links for internal navigation and preserve reduced-motion support in the page transition provider.
