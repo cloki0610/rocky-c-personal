@@ -4,9 +4,9 @@
 
 Rocky.C is a personal website and playground for frontend prototypes. It uses Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 4, and Framer Motion. Check `package.json` and `yarn.lock` for dependency versions.
 
-- `/`: landing page with a hero (cursor-watching bear), featured games, about/timeline, and a contact footer.
+- `/`: landing page with a hero (cursor-watching bear), about/timeline, and a contact footer.
 - `/about`: profile and contact links.
-- `/games`: game list page; the navigation bar links to it instead of listing each game.
+- `/games`: the only place that lists the games, as illustrated cards built from `app/games/utils/constants.ts`; the navigation bar links to it instead of listing each game.
 - `/games/office-politics`: a same-device strategy game for three roles (Boss, Manager, Staff) on 7×7 to 10×10 boards; any role can be handed to a computer opponent.
 - `/games/endless-arena`: a keyboard-controlled survival game with Warrior and Ranger classes.
 - `/games/barebone-td`: an endless-wave tower defense game with three tower types, upgrades, selling, and 1x-10x speed control.
@@ -25,20 +25,20 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/components/`                                              | Shared navigation, logo, and page transition components                                                             |
 | `app/components/PageTransition.tsx`                            | next-transition-router page fades with reduced-motion support; browser Back/Forward navigation is unanimated        |
 | `app/components/SiteMenu.tsx`                                  | Responsive navigation using next-transition-router links and a named React ViewTransition around the site title     |
-| `app/components/home/`                                         | Landing sections (Hero, Games, About, Contact) and parts: `BearMascot`, `GameCard`, `GameArt`, `TimelineCard`       |
+| `app/components/home/`                                         | Landing sections (Hero, About, Contact) and parts: `BearMascot`, `TimelineCard`                                     |
 | `app/components/ui/`                                           | Reusable site UI: `ButtonLink` (internal/external variants), `SectionHeading`/`Eyebrow`, `Tag`                      |
 | `app/components/icons/`                                        | Inline stroke SVG icons (arrow, email, GitHub, Instagram)                                                           |
 | `app/types/react-view-transition.d.ts`                         | Types React's stable `ViewTransition` export, which installed types lack                                            |
 | `app/utils/menu.ts`                                            | Navigation destinations                                                                                             |
 | `app/utils/motion.ts`                                          | Typed, reusable Framer Motion variants                                                                              |
-| `app/utils/home.ts`                                            | Landing data: featured games (tags, blurb, art key), timeline entries, hero animations                              |
+| `app/utils/home.ts`                                            | Landing data: timeline entries, hero animations                                                                     |
 | `app/games/page.tsx`                                           | Server-rendered game list page and metadata                                                                         |
 | `app/games/components/`                                        | Reusable game UI: `ScaledStage`, `GameOverDialog`, `OverlayBanner`, `ProgressBar`, `DiamondPips`, `ControlHints`    |
-| `app/games/components/GamesContent.tsx`                        | Client-rendered game cards linking to each game with next-transition-router                                         |
+| `app/games/components/GamesContent.tsx`                        | The /games section: heading and a `GameCard` (with `GameArt` cover) for every entry in the game list                |
 | `app/games/hooks/`                                             | Reusable hooks: `useKeyDown`, `useHeldKeys` (held-key ref), and `useBoardScale` (fit a fixed-size board)            |
-| `app/games/interfaces/GamesTypes.ts`                           | Types for the shared game hooks and components                                                                      |
+| `app/games/interfaces/GamesTypes.ts`                           | Types for the game list entries and the shared game hooks and components                                            |
 | `app/games/utils/keyboard.ts`                                  | Shared `normalizeKey` keyboard normalization                                                                        |
-| `app/games/utils/constants.ts`                                 | Game list entries (name, description, href) and list animations; add new games here                                 |
+| `app/games/utils/constants.ts`                                 | Game list entries (name, description, href, optional tags and art) and list animations; add new games here          |
 | `app/games/endless-arena/page.tsx`                             | Client-rendered arena using the game hook                                                                           |
 | `app/games/endless-arena/layout.tsx`                           | Server layout and arena route metadata                                                                              |
 | `app/games/endless-arena/components/character-select/`         | Fighter selection and class stat pips                                                                               |
@@ -195,7 +195,7 @@ Keep `game.ts`, `simulation.ts`, their tests, the ability descriptions in `const
 - Keep player input in a dedicated controls hook per game (for example `useTDControls`), built on the shared hooks in `app/games/hooks/`, and compose it from the game's main hook. Put UI used by more than one game in `app/games/components/`.
 - Keep rules in the pure engine and UI concerns in components. Use functional React state updates; do not mutate prior boards, rows, or pieces, or maintain duplicate piece-count and staff-location state.
 - Keep route metadata in server components. Add `"use client"` at interactive boundaries that need hooks, context, or browser APIs.
-- New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
+- New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. `tags` and `art` are optional there; to give a game its own cover, add a key to `GameArtKey` and an illustration in `app/games/components/GameArt.tsx`, otherwise a generic cover is shown. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
 - Follow existing TypeScript and Tailwind conventions. The `@/` alias resolves from the repository root. Prefer existing components and SVG assets before adding dependencies.
 - Preserve semantic buttons, accessible square labels, visible focus, and live game-status updates. Do not make color the only indication of an available action.
 - Keep animation helpers typed against Framer Motion. Use next-transition-router links for internal navigation and preserve reduced-motion support in the page transition provider.

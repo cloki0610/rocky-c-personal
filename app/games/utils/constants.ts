@@ -1,35 +1,46 @@
+import type { GameEntry } from "@/app/games/interfaces/GamesTypes";
 import { fadeIn } from "@/app/utils/motion";
 
-export const games = [
+export const games: GameEntry[] = [
   {
     name: "Office Politics",
     description:
-      "A three-player strategy game for people or computer opponents. Play as the Boss, Manager, or Staff and compete for control of the office.",
+      "Play the Boss, Manager or Staff and fight for control of the office — against friends or the computer.",
     href: "/games/office-politics",
+    tags: ["Strategy", "3 players"],
+    art: "office-politics",
   },
   {
     name: "Endless Arena",
     description:
-      "Choose a Warrior or Ranger and survive endless waves of enemies and bosses in this keyboard-controlled arena game.",
+      "Pick a Warrior or Ranger and survive wave after wave of enemies and bosses.",
     href: "/games/endless-arena",
+    tags: ["Survival", "Keyboard"],
+    art: "endless-arena",
   },
   {
     name: "Tower Defense",
     description:
       "Build turrets to hold the line through endless waves in this classic tower defense game.",
     href: "/games/barebone-td",
+    tags: ["Tower defense", "Mouse"],
+    art: "barebone-td",
   },
   {
     name: "Stepping Stone",
     description:
       "Cross an endless bridge by picking the stable stone. Guess wrong and you'll fall back to your last checkpoint — reach one every ten stones to recover full health.",
     href: "/games/stepping-stone",
+    tags: ["Endless", "Keyboard or mouse"],
+    art: "stepping-stone",
   },
   {
     name: "Dr. Dual",
     description:
-      "Doctor versus Doctor. Move with the mouse, cast Q W E R, and outlast a computer-controlled Dr. Doctor in a best-of-three arena duel.",
+      "Doctor versus Doctor. Cast four abilities and outlast a computer rival in a best-of-three duel.",
     href: "/games/dr-dual",
+    tags: ["Arena duel", "Mouse + QWER"],
+    art: "dr-dual",
   },
 ];
 

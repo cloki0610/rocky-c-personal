@@ -1,5 +1,23 @@
 import type { HTMLAttributes, ReactNode, RefObject } from "react";
 
+/* games with their own cover illustration in GameArt */
+export type GameArtKey =
+  | "office-politics"
+  | "endless-arena"
+  | "barebone-td"
+  | "stepping-stone"
+  | "dr-dual";
+
+/* an entry in the /games list */
+export interface GameEntry {
+  name: string;
+  description: string;
+  href: string;
+  tags?: string[];
+  /* cards without a cover illustration show a generic one */
+  art?: GameArtKey;
+}
+
 /* keys currently held down, keyed by normalized key name */
 export type KeyState = Partial<Record<string, boolean>>;
 

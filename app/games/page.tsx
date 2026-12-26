@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 const GamesPage = () => {
   return (
-    <main className="h-[calc(100vh-6rem)] w-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+    <main className="h-[calc(100vh-6rem)] w-full overflow-y-auto bg-cream text-ink">
+      <div className="mx-auto w-full max-w-[1180px] px-6 py-16">
         <GamesContent />
       </div>
     </main>
