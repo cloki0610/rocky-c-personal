@@ -37,6 +37,12 @@ export const games: GameEntry[] = [
     href: "/games/dr-dual",
     addedOn: "2026-09-30",
   },
+  {
+    name: "Tower Stack",
+    description:
+      "Drop sliding slabs onto a growing tower. Anything that overhangs is sliced off, so time each drop — land three perfect drops in a row to win some width back.",
+    href: "/games/tower-stack",
+  },
 ];
 
 export const gamesAnimations = {
