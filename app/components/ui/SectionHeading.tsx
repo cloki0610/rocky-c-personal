@@ -5,6 +5,8 @@ type SectionHeadingProps = {
   eyebrow: string;
   title?: ReactNode;
   size?: "lg" | "md";
+  /* use h1 when the heading titles the whole page */
+  as?: "h1" | "h2";
 };
 
 export function Eyebrow({ children }: { children: ReactNode }) {
@@ -20,12 +22,13 @@ export default function SectionHeading({
   eyebrow,
   title,
   size = "lg",
+  as: Heading = "h2",
 }: SectionHeadingProps) {
   return (
     <div className="flex flex-col gap-2.5">
       <Eyebrow>{eyebrow}</Eyebrow>
       {title && (
-        <h2
+        <Heading
           id={id}
           className={`m-0 font-display font-extrabold tracking-tight ${
             size === "lg"
@@ -34,7 +37,7 @@ export default function SectionHeading({
           }`}
         >
           {title}
-        </h2>
+        </Heading>
       )}
     </div>
   );

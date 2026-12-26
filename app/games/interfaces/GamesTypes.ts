@@ -1,5 +1,14 @@
 import type { HTMLAttributes, ReactNode, RefObject } from "react";
 
+/* games with their own cover illustration in GameArt */
+export type GameArtKey =
+  | "office-politics"
+  | "endless-arena"
+  | "barebone-td"
+  | "stepping-stone"
+  | "dr-dual"
+  | "tower-stack";
+
 /* keys currently held down, keyed by normalized key name */
 export type KeyState = Partial<Record<string, boolean>>;
 
@@ -93,4 +102,7 @@ export type GameEntry = {
   href: string;
   /** Date the game joined the hub; feeds the update log in the About section. */
   addedOn: ReleaseDate;
+  tags?: string[];
+  /** Cards without a cover illustration show a generic one. */
+  art?: GameArtKey;
 };
