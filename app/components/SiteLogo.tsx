@@ -1,9 +1,10 @@
-const SiteLogo = () => {
+const SiteLogo = ({ size = 80 }: { size?: number }) => {
   return (
     <svg
-      width="80"
-      height="80"
+      width={size}
+      height={size}
       viewBox="0 0 100 100"
+      aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
       <style>
