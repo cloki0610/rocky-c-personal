@@ -12,8 +12,9 @@ Rocky.C is a personal website and playground for frontend prototypes. It uses Ne
 - `/games/barebone-td`: an endless-wave tower defense game with three tower types, upgrades, selling, and 1x-10x speed control.
 - `/games/stepping-stone`: an endless bridge-crossing game where the player picks the stable top or bottom stone, loses health on wrong guesses, and heals at checkpoints every ten stones.
 - `/games/dr-dual`: a best-of-three Doctor Fighter mirror duel against a computer opponent (Easy/Normal/Hard). The mouse moves and attacks; Q/W/E/R cast abilities toward the cursor. Only player-vs-computer exists; the engine is player-agnostic so a local two-player mode can reuse it.
+- `/games/tower-stack`: a one-button timing game where a slab slides across the top of a tower; dropping it trims any overhang, a miss ends the run, and three perfect drops in a row widen the tower again.
 
-The application currently has no API routes, database, authentication, or saved game persistence. Office Politics state, the Barebone TD best-wave score, the Stepping Stone best distance, and the Dr. Dual win/loss record live in React memory and reset on reload.
+The application currently has no API routes, database, authentication, or saved game persistence. Office Politics state, the Barebone TD best-wave score, the Stepping Stone best distance, the Dr. Dual win/loss record, and the Tower Stack best height live in React memory and reset on reload.
 
 ## Project map
 
@@ -103,6 +104,17 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/games/dr-dual/utils/keyboard.ts`                          | Q/W/E/R key mapping that ignores repeats and modifier shortcuts                                                     |
 | `app/games/dr-dual/utils/game.test.mjs`                        | Node regression tests for the duel engine                                                                           |
 | `app/games/dr-dual/interfaces/DrDualTypes.ts`                  | World, fighter, CPU, and component prop types                                                                       |
+| `app/games/tower-stack/page.tsx`                               | Client-rendered stacking page composing the header, stage, overlays, and control hints from the game hook           |
+| `app/games/tower-stack/layout.tsx`                             | Server layout with route metadata and the scrollable full-height game frame                                         |
+| `app/games/tower-stack/components/board/`                      | `ScaledStage` stage with the camera, blocks, falling debris, perfect toast, ready banner, and the stage drop button |
+| `app/games/tower-stack/components/hud/`                        | Header with height/best, perfect-streak pips, speed meter, control hints, and the game-over dialog                  |
+| `app/games/tower-stack/hooks/useTowerStack.ts`                 | World state, best height, requestAnimationFrame slide loop; composes `useTowerStackControls` and `useBoardScale`    |
+| `app/games/tower-stack/hooks/useTowerStackControls.ts`         | Player controls: Space/Enter/ArrowDown start and drop, Enter restarts after a topple                                |
+| `app/games/tower-stack/utils/constants.ts`                     | Stage height, block height, camera row, animation durations, and block colors                                       |
+| `app/games/tower-stack/utils/game.ts`                          | Stage width, perfect/grow/speed constants, slab movement, drops, trimming, growth, and game over                    |
+| `app/games/tower-stack/utils/game.test.mjs`                    | Node regression tests for the stacking engine                                                                       |
+| `app/games/tower-stack/utils/keyboard.ts`                      | Drop and restart key bindings                                                                                       |
+| `app/games/tower-stack/interfaces/TowerStackTypes.ts`          | World, block, debris, drop result, and component prop types                                                         |
 | `public/`                                                      | SVG game pieces, social icons, and other static assets                                                              |
 
 ## Development and verification
@@ -118,6 +130,7 @@ node --test app/games/office-politics/utils/game.test.mjs # Office Politics engi
 node --test app/games/office-politics/utils/ai.test.mjs   # Office Politics computer opponent tests
 node --test app/games/stepping-stone/utils/game.test.mjs  # Stepping Stone engine regression tests
 node --test app/games/dr-dual/utils/game.test.mjs         # Dr. Dual engine regression tests
+node --test app/games/tower-stack/utils/game.test.mjs     # Tower Stack engine regression tests
 node node_modules/typescript/bin/tsc --noEmit             # Type check
 node node_modules/eslint/bin/eslint.js app                # Lint
 npm run build                                             # Production compilation and static generation
@@ -188,6 +201,16 @@ Keep `game.ts`, `simulation.ts`, their tests, the ability descriptions in `const
 - Health costs can never reduce the caster to zero; an ability that cannot be paid is not cast.
 - A knockout ends the round; a double knockout is a draw that awards no round. The first fighter to two round wins takes the match. Each round starts with a countdown and full health, cooldowns, and positions.
 - The CPU acts only through `commandMove`, `commandAttack`, and `castAbility`, so it follows the same rules as the player.
+
+## Tower Stack invariants
+
+Keep `game.ts`, its tests, and the control hints consistent when changing rules.
+
+- The base block is 160px wide, centred on a 320px stage. The run starts in `ready`; the first press starts sliding and later presses drop. Engine actions called in the wrong phase return the world unchanged.
+- The moving slab is always as wide as the top block, bounces between the stage edges, and enters from the left on even rows and from the right on odd rows. Its speed rises with height up to `MAX_SPEED`; `tick` caps a frame at `MAX_TICK_SECONDS`.
+- A drop within `PERFECT_TOLERANCE` (4px) of the block below snaps into place and adds to the combo. Every `PERFECT_STREAK` (3) consecutive perfect drops widens the new block by `GROW_AMOUNT`, never beyond the base width or off the stage.
+- Any other overlapping drop keeps only the overlap, resets the combo, and turns the overhang into debris. A drop with no overlap ends the run without adding a block.
+- The score is the number of blocks above the base. The best height is kept in React memory only.
 
 ## Change conventions
 
