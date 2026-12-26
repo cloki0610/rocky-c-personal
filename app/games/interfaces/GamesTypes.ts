@@ -83,3 +83,14 @@ export interface ControlHintsProps {
   /* trailing content such as a menu button */
   children?: ReactNode;
 }
+
+/** ISO calendar date, for example "2026-09-30". */
+export type ReleaseDate = `${number}-${number}-${number}`;
+
+export type GameEntry = {
+  name: string;
+  description: string;
+  href: string;
+  /** Date the game joined the hub; feeds the update log in the About section. */
+  addedOn: ReleaseDate;
+};

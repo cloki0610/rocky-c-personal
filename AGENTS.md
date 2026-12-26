@@ -31,14 +31,15 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/types/react-view-transition.d.ts`                         | Types React's stable `ViewTransition` export, which installed types lack                                            |
 | `app/utils/menu.ts`                                            | Navigation destinations                                                                                             |
 | `app/utils/motion.ts`                                          | Typed, reusable Framer Motion variants                                                                              |
-| `app/utils/home.ts`                                            | Landing data: featured games (tags, blurb, art key), timeline entries, hero animations                              |
+| `app/utils/home.ts`                                            | Landing data: featured games (tags, blurb, art key), update-log milestones, hero animations                         |
+| `app/utils/updateLog.ts`                                       | Builds the About section update log from the games list and milestones                                              |
 | `app/games/page.tsx`                                           | Server-rendered game list page and metadata                                                                         |
 | `app/games/components/`                                        | Reusable game UI: `ScaledStage`, `GameOverDialog`, `OverlayBanner`, `ProgressBar`, `DiamondPips`, `ControlHints`    |
 | `app/games/components/GamesContent.tsx`                        | Client-rendered game cards linking to each game with next-transition-router                                         |
 | `app/games/hooks/`                                             | Reusable hooks: `useKeyDown`, `useHeldKeys` (held-key ref), and `useBoardScale` (fit a fixed-size board)            |
 | `app/games/interfaces/GamesTypes.ts`                           | Types for the shared game hooks and components                                                                      |
 | `app/games/utils/keyboard.ts`                                  | Shared `normalizeKey` keyboard normalization                                                                        |
-| `app/games/utils/constants.ts`                                 | Game list entries (name, description, href) and list animations; add new games here                                 |
+| `app/games/utils/constants.ts`                                 | Game list entries (name, description, href, addedOn) and list animations; add new games here                        |
 | `app/games/endless-arena/page.tsx`                             | Client-rendered arena using the game hook                                                                           |
 | `app/games/endless-arena/layout.tsx`                           | Server layout and arena route metadata                                                                              |
 | `app/games/endless-arena/components/character-select/`         | Fighter selection and class stat pips                                                                               |
@@ -114,6 +115,7 @@ The following commands use installed local dependencies:
 ```sh
 npm run dev                                               # Development server on localhost:3000
 npm run format                                            # Format source and documentation files with Prettier
+node --test app/utils/updateLog.test.mjs                  # Update log tests
 node --test app/games/office-politics/utils/game.test.mjs # Office Politics engine regression tests
 node --test app/games/office-politics/utils/ai.test.mjs   # Office Politics computer opponent tests
 node --test app/games/stepping-stone/utils/game.test.mjs  # Stepping Stone engine regression tests
@@ -195,7 +197,7 @@ Keep `game.ts`, `simulation.ts`, their tests, the ability descriptions in `const
 - Keep player input in a dedicated controls hook per game (for example `useTDControls`), built on the shared hooks in `app/games/hooks/`, and compose it from the game's main hook. Put UI used by more than one game in `app/games/components/`.
 - Keep rules in the pure engine and UI concerns in components. Use functional React state updates; do not mutate prior boards, rows, or pieces, or maintain duplicate piece-count and staff-location state.
 - Keep route metadata in server components. Add `"use client"` at interactive boundaries that need hooks, context, or browser APIs.
-- New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
+- New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. Set its required `addedOn` to the date the game is added (`"YYYY-MM-DD"`): the update log in the landing page's About section is built from it, so do not write log rows for new games by hand. The type check and build fail when `addedOn` is missing. Log other notable updates as `milestones` in `app/utils/home.ts`. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
 - Follow existing TypeScript and Tailwind conventions. The `@/` alias resolves from the repository root. Prefer existing components and SVG assets before adding dependencies.
 - Preserve semantic buttons, accessible square labels, visible focus, and live game-status updates. Do not make color the only indication of an available action.
 - Keep animation helpers typed against Framer Motion. Use next-transition-router links for internal navigation and preserve reduced-motion support in the page transition provider.
