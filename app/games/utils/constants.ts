@@ -31,6 +31,12 @@ export const games = [
       "Doctor versus Doctor. Move with the mouse, cast Q W E R, and outlast a computer-controlled Dr. Doctor in a best-of-three arena duel.",
     href: "/games/dr-dual",
   },
+  {
+    name: "Tower Stack",
+    description:
+      "Drop sliding slabs onto a growing tower. Anything that overhangs is sliced off, so time each drop — land three perfect drops in a row to win some width back.",
+    href: "/games/tower-stack",
+  },
 ];
 
 export const gamesAnimations = {
