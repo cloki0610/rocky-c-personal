@@ -55,6 +55,7 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/games/office-politics/page.tsx`                           | Server-rendered page shell, metadata, and game provider                                                             |
 | `app/games/office-politics/components/board/`                  | Board with move/placement highlights, protected-Staff shields, and accessible square labels                         |
 | `app/games/office-politics/components/icons/`                  | Decorative SVG icon components (e.g. the protected-Staff shield); keep inline SVGs here                             |
+| `app/games/office-politics/assets/`                            | SVG game pieces, imported by `PoliticsPiece` so they get hashed, long-cached URLs                                   |
 | `app/games/office-politics/components/settings/`               | Board size, square size, Senior/round/performance targets, human/computer players, new game                         |
 | `app/games/office-politics/components/game/`                   | Game layout and status chips (round, survival, Seniors, performance, turn)                                          |
 | `app/games/office-politics/components/instructions/`           | Renders the how-to-play sections from `utils/instructions.ts`                                                       |
@@ -116,7 +117,7 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/games/tower-stack/utils/game.test.mjs`                    | Node regression tests for the stacking engine                                                                       |
 | `app/games/tower-stack/utils/keyboard.ts`                      | Drop and restart key bindings                                                                                       |
 | `app/games/tower-stack/interfaces/TowerStackTypes.ts`          | World, block, debris, drop result, and component prop types                                                         |
-| `public/`                                                      | SVG game pieces, social icons, and other static assets                                                              |
+| `public/`                                                      | Not present; create it only for files that need a fixed URL. Import images from the code instead (see conventions)  |
 
 ## Development and verification
 
@@ -222,6 +223,7 @@ Keep `game.ts`, its tests, and the control hints consistent when changing rules.
 - Keep route metadata in server components. Add `"use client"` at interactive boundaries that need hooks, context, or browser APIs.
 - New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. Set its required `addedOn` to the date the game is added (`"YYYY-MM-DD"`): the update log in the landing page's About section is built from it, so do not write log rows for new games by hand. The type check and build fail when `addedOn` is missing. Log other notable updates as `milestones` in `app/utils/home.ts`. In a game list entry, `tags` and `art` are optional; to give a game its own cover, add a key to `GameArtKey` and an illustration in `app/games/components/GameArt.tsx`, otherwise a generic cover is shown. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
 - Follow existing TypeScript and Tailwind conventions. The `@/` alias resolves from the repository root. Prefer existing components and SVG assets before adding dependencies.
+- Keep image files beside the code that uses them and import them (`import boss from "../../assets/boss.svg"`), so Next.js serves them from a hashed URL that browsers cache for a year; files in `public/` are revalidated on every visit. Run new SVGs through SVGO, use the shared inline icons in `app/components/icons/` for UI icons, and keep `app/favicon.ico` to the 16, 32, and 48px sizes.
 - Preserve semantic buttons, accessible square labels, visible focus, and live game-status updates. Do not make color the only indication of an available action.
 - Keep animation helpers typed against Framer Motion. Use next-transition-router links for internal navigation and preserve reduced-motion support in the page transition provider.
 - Save source files as UTF-8. Avoid unrelated formatting, dependency upgrades, or generated-file changes; do not commit `.next/`, `node_modules/`, or TypeScript build caches.

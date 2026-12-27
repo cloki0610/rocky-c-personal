@@ -1,14 +1,15 @@
+import { EmailIcon, GitHubIcon, InstagramIcon } from "@/app/components/icons";
 import { fadeIn } from "@/app/utils/motion";
 
 export const skills = ["JavaScript", "TypeScript", "Python", "Rust"];
 
 export const contacts = [
-  { label: "Email", href: "mailto:cloki0610@gmail.com", icon: "/email.svg" },
-  { label: "GitHub", href: "https://github.com/cloki0610", icon: "/gh.svg" },
+  { label: "Email", href: "mailto:cloki0610@gmail.com", Icon: EmailIcon },
+  { label: "GitHub", href: "https://github.com/cloki0610", Icon: GitHubIcon },
   {
     label: "Instagram",
     href: "https://www.instagram.com/cloki0610/",
-    icon: "/ins.svg",
+    Icon: InstagramIcon,
   },
 ];
 
