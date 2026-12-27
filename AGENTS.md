@@ -34,6 +34,11 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/utils/motion.ts`                                          | Typed, reusable Framer Motion variants                                                                              |
 | `app/utils/home.ts`                                            | Landing data: update-log milestones, hero animations                                                                |
 | `app/utils/updateLog.ts`                                       | Builds the About section update log from the games list and milestones                                              |
+| `app/utils/seo.ts`                                             | Site address, name and description; page metadata, sitemap, and structured data builders                            |
+| `app/utils/seo.test.mjs`                                       | Node tests for the SEO builders, plus a check that every game folder is listed and uses them                        |
+| `app/sitemap.ts`, `app/robots.ts`                              | `/sitemap.xml` (fixed pages plus the games list) and `/robots.txt`                                                  |
+| `app/og/[slug]/route.tsx`                                      | Share images drawn at build time: one per game from its cover art, and `site` for the rest                          |
+| `app/components/JsonLd.tsx`                                    | Renders structured data in a script tag                                                                             |
 | `app/games/page.tsx`                                           | Server-rendered game list page and metadata                                                                         |
 | `app/games/components/`                                        | Reusable game UI: `ScaledStage`, `GameOverDialog`, `OverlayBanner`, `ProgressBar`, `DiamondPips`, `ControlHints`    |
 | `app/games/components/GamesContent.tsx`                        | The /games section: heading and a `GameCard` (with `GameArt` cover) for every entry in the game list                |
@@ -41,6 +46,8 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/games/interfaces/GamesTypes.ts`                           | Types for the game list entries and the shared game hooks and components                                            |
 | `app/games/utils/keyboard.ts`                                  | Shared `normalizeKey` keyboard normalization                                                                        |
 | `app/games/utils/constants.ts`                                 | Game list entries (name, description, href, addedOn, optional tags and art) and list animations; add games here     |
+| `app/games/utils/seo.ts`                                       | `gameMetadata`: search and social metadata for a game page from its games list entry                                |
+| `app/games/components/GameJsonLd.tsx`                          | Structured data for a game page from its games list entry                                                           |
 | `app/games/endless-arena/page.tsx`                             | Client-rendered arena using the game hook                                                                           |
 | `app/games/endless-arena/layout.tsx`                           | Server layout and arena route metadata                                                                              |
 | `app/games/endless-arena/components/character-select/`         | Fighter selection and class stat pips                                                                               |
@@ -129,6 +136,7 @@ The following commands use installed local dependencies:
 npm run dev                                               # Development server on localhost:3000
 npm run format                                            # Format source and documentation files with Prettier
 node --test app/utils/updateLog.test.mjs                  # Update log tests
+node --test app/utils/seo.test.mjs                        # SEO tests, including that every game has metadata
 node --test app/games/office-politics/utils/game.test.mjs # Office Politics engine regression tests
 node --test app/games/office-politics/utils/ai.test.mjs   # Office Politics computer opponent tests
 node --test app/games/stepping-stone/utils/game.test.mjs  # Stepping Stone engine regression tests
@@ -222,7 +230,9 @@ Keep `game.ts`, its tests, and the control hints consistent when changing rules.
 - Keep rules in the pure engine and UI concerns in components. Use functional React state updates; do not mutate prior boards, rows, or pieces, or maintain duplicate piece-count and staff-location state.
 - Keep route metadata in server components. Add `"use client"` at interactive boundaries that need hooks, context, or browser APIs.
 - New games live under `app/games/<name>/` with their own `layout.tsx` or `page.tsx` metadata, and need an entry in `app/games/utils/constants.ts` to appear on `/games`. Set its required `addedOn` to the date the game is added (`"YYYY-MM-DD"`): the update log in the landing page's About section is built from it, so do not write log rows for new games by hand. The type check and build fail when `addedOn` is missing. Log other notable updates as `milestones` in `app/utils/home.ts`. In a game list entry, `tags` and `art` are optional; to give a game its own cover, add a key to `GameArtKey` and an illustration in `app/games/components/GameArt.tsx`, otherwise a generic cover is shown. The navigation bar (`app/utils/menu.ts`) lists only Games and About.
+- Every page sets its metadata through `pageMetadata` (`app/utils/seo.ts`), so it gets a canonical link and social card. A game page exports `gameMetadata("/games/<name>")` and renders `<GameJsonLd href="/games/<name>" />` in its server `layout.tsx` or `page.tsx`; the sitemap entry and share image then come from the games list. Run `app/utils/seo.test.mjs` after adding a game: it fails when a game misses one of these. Give each page exactly one `h1`. If the site moves to another domain, change `siteUrl`. Add new non-game pages to `buildSitemap`.
 - Follow existing TypeScript and Tailwind conventions. The `@/` alias resolves from the repository root. Prefer existing components and SVG assets before adding dependencies.
+- Do not use `dangerouslySetInnerHTML`. For structured data, use `JsonLd`, which passes escaped JSON as the script's text.
 - Keep image files beside the code that uses them and import them (`import boss from "../../assets/boss.svg"`), so Next.js serves them from a hashed URL that browsers cache for a year; files in `public/` are revalidated on every visit. Run new SVGs through SVGO, use the shared inline icons in `app/components/icons/` for UI icons, and keep `app/favicon.ico` to the 16, 32, and 48px sizes.
 - Preserve semantic buttons, accessible square labels, visible focus, and live game-status updates. Do not make color the only indication of an available action.
 - Keep animation helpers typed against Framer Motion. Use next-transition-router links for internal navigation and preserve reduced-motion support in the page transition provider.

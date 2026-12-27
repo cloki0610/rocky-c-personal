@@ -148,8 +148,12 @@ const artwork: Record<GameArtKey, Artwork> = {
   },
 };
 
+/** Cover for a game, also drawn on its share image. */
+export const getArtwork = (art?: GameArtKey): Artwork =>
+  art ? artwork[art] : defaultArtwork;
+
 export default function GameArt({ art }: { art?: GameArtKey }) {
-  const { background, art: shapes } = art ? artwork[art] : defaultArtwork;
+  const { background, art: shapes } = getArtwork(art);
   return (
     <div
       className="flex h-[180px] items-center justify-center"

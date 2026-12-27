@@ -10,6 +10,7 @@ export default function TDHeader({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 mb-3 px-1">
+      <h1 className="sr-only">Tower Defense</h1>
       <div className="flex items-center gap-4 text-sm font-mono">
         <span className="text-amber-300">GOLD {world.gold}</span>
         <span className={world.lives <= 5 ? "text-red-400" : "text-emerald-300"}>
