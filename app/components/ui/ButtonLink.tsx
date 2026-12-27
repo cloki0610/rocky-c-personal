@@ -11,6 +11,10 @@ const variants: Record<ButtonVariant, string> = {
     "border-[1.5px] border-muted text-cream hover:border-fur hover:bg-white/5",
 };
 
+/* shared by ButtonLink and real <button> elements */
+export const buttonClass = (variant: ButtonVariant = "primary") =>
+  `inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-base font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bark ${variants[variant]}`;
+
 type ButtonLinkProps = {
   href: string;
   children: ReactNode;
@@ -24,7 +28,7 @@ export default function ButtonLink({
   variant = "primary",
   external = false,
 }: ButtonLinkProps) {
-  const className = `inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-base font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bark ${variants[variant]}`;
+  const className = buttonClass(variant);
 
   if (external) {
     return (

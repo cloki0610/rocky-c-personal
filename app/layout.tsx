@@ -1,13 +1,19 @@
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import type { Metadata } from "next";
 
 import PageTransition from "./components/PageTransition";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["600", "800"],
+// Fonts are self-hosted so a build never depends on reaching Google Fonts.
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
+  style: "normal",
+});
+const bricolage = localFont({
+  src: "./fonts/bricolage-grotesque-latin-800.woff2",
+  weight: "800",
+  style: "normal",
   variable: "--font-bricolage",
 });
 
