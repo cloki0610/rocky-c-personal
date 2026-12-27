@@ -4,7 +4,7 @@ import StatusPage from "./components/StatusPage";
 import ButtonLink from "./components/ui/ButtonLink";
 
 export const metadata: Metadata = {
-  title: "Rocky.C - Page not found",
+  title: "Page not found",
 };
 
 export default function NotFound() {
