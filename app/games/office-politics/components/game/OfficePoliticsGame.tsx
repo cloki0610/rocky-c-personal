@@ -15,7 +15,7 @@ export default function OfficePoliticsGame() {
           <p className="text-sm font-semibold uppercase tracking-widest text-slate-500">
             3 players · Human or computer
           </p>
-          <h2 className="text-4xl font-bold tracking-tight">Office Politics</h2>
+          <h1 className="text-4xl font-bold tracking-tight">Office Politics</h1>
           <p className="max-w-2xl text-slate-600">
             One office. Three ambitions. Capture your rival or grow a team of
             Senior Staff to win.

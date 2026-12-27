@@ -1,12 +1,12 @@
-import type { Metadata } from "next/types";
-
+import { pageMetadata } from "@/app/utils/seo";
 import AboutContent from "./components/AboutContent";
 
-export const metadata: Metadata = {
-  title: "Rocky.C - About Me",
+export const metadata = pageMetadata({
+  title: "About Rocky, Software Engineer",
   description:
     "Meet Rocky.C, a Software Engineer at WorkL exploring web development, AI integration, and playful frontend prototypes.",
-};
+  path: "/about",
+});
 
 const AboutPage = () => {
   return (
