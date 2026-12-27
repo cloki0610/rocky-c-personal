@@ -20,10 +20,13 @@ The application currently has no API routes, database, authentication, or saved 
 
 | Location                                                       | Responsibility                                                                                                      |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `app/layout.tsx`                                               | Shared layout, Inter and Bricolage Grotesque fonts, site navigation, metadata                                       |
+| `app/layout.tsx`                                               | Shared layout, self-hosted Inter and Bricolage Grotesque, site navigation, metadata                                 |
+| `app/fonts/`                                                   | Self-hosted latin woff2 files (Inter variable 100-900, Bricolage Grotesque 800) and their OFL licences              |
+| `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx`   | 404 page, page-crash screen with retry (navigation stays usable), and last-resort screen for a root layout crash    |
 | `app/page.tsx`                                                 | Landing page composing the home sections inside its own scroll container                                            |
 | `app/globals.css`                                              | Tailwind import, theme tokens (`cream`, `ink`, `bark`, `font-display`), global styles, view-transition detection    |
 | `app/components/`                                              | Shared navigation, logo, and page transition components                                                             |
+| `app/components/StatusPage.tsx`                                | Full-height message page shared by the not-found and error screens                                                  |
 | `app/components/PageTransition.tsx`                            | next-transition-router page fades with reduced-motion support; browser Back/Forward navigation is unanimated        |
 | `app/components/SiteMenu.tsx`                                  | Cream 6rem navigation (page layouts subtract it), current-page state, overlay mobile menu, title ViewTransition     |
 | `app/components/home/`                                         | Landing sections (Hero, About, Contact) and parts: `BearMascot`, `TimelineCard`                                     |
@@ -134,6 +137,9 @@ The following commands use installed local dependencies:
 
 ```sh
 npm run dev                                               # Development server on localhost:3000
+npm test                                                  # Every test file, as CI does
+npm run lint                                              # Lint
+npm run typecheck                                         # Generate route types, then type check
 npm run format                                            # Format source and documentation files with Prettier
 node --test app/utils/updateLog.test.mjs                  # Update log tests
 node --test app/utils/seo.test.mjs                        # SEO tests, including that every game has metadata
@@ -142,18 +148,17 @@ node --test app/games/office-politics/utils/ai.test.mjs   # Office Politics comp
 node --test app/games/stepping-stone/utils/game.test.mjs  # Stepping Stone engine regression tests
 node --test app/games/dr-dual/utils/game.test.mjs         # Dr. Dual engine regression tests
 node --test app/games/tower-stack/utils/game.test.mjs     # Tower Stack engine regression tests
-node node_modules/typescript/bin/tsc --noEmit             # Type check
-node node_modules/eslint/bin/eslint.js app                # Lint
 npm run build                                             # Production compilation and static generation
 npm run start                                             # Serve the completed production build
 ```
 
-- The engine test files import TypeScript directly from `.mjs`; use a Node runtime with native TypeScript stripping enabled. They have been verified with Node 26.7.0. The repository does not currently pin Node via `engines` or a version file.
-- The `package.json` `lint` script invokes `next lint`, which Next.js 16 removed; use the direct ESLint command above. The `test:office-politics` script still points at the old `app/office-politics/` path and fails until it is updated to `app/games/office-politics/`, so run the test file directly as shown.
+- The engine test files import TypeScript directly from `.mjs`, so they need native TypeScript stripping. `engines` in `package.json` requires Node 22.18 or newer for this.
+- `.github/workflows/ci.yml` runs all tests, lint, type check, and build on every pull request and on pushes to `master`.
 - On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm.ps1`.
-- `next/font/google` loads Inter and Bricolage Grotesque; a fresh build may need network access to fetch the fonts.
+- Fonts load through `next/font/local` from `app/fonts/`, so a build needs no network access. Bricolage Grotesque ships only weight 800; add a file before using `font-display` with another weight.
+- Keep `react` and `react-dom` on the same version when upgrading either.
 - For game-logic changes, run that game's engine tests, type check, lint, and build. Add regression coverage for changed behavior rather than duplicating implementation details.
-- Only run the test file for the game folder you are working on (for example, `node --test app/games/<name>/utils/game.test.mjs`). Do not run, edit, or otherwise touch test files belonging to other games.
+- While working on a game, only run the test file for the game folder you are working on (for example, `node --test app/games/<name>/utils/game.test.mjs`). Do not run, edit, or otherwise touch test files belonging to other games.
 - For UI changes, check desktop and narrow mobile layouts, keyboard interaction, game status announcements, and browser runtime errors. Large boards should scroll inside their panel without overflowing the page.
 - No browser-test runner is declared in `package.json`; do not assume a committed end-to-end suite exists.
 - Documentation-only changes need factual and diff review, not an application rebuild.
