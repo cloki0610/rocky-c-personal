@@ -1,5 +1,11 @@
 import Image from "next/image";
+import boss from "../../assets/boss.svg";
+import manager from "../../assets/manager.svg";
+import seniorStaff from "../../assets/senior-staff.svg";
+import staff from "../../assets/staff.svg";
 import type { Piece } from "../../interfaces/OfficePoliticsTypes";
+
+const pieceImages = { boss, manager, staff };
 
 export default function PoliticsPiece({
   piece,
@@ -8,10 +14,11 @@ export default function PoliticsPiece({
   piece: Piece;
   isSenior: boolean;
 }) {
-  const name = piece.type === "staff" && isSenior ? "senior-staff" : piece.type;
+  const src =
+    piece.type === "staff" && isSenior ? seniorStaff : pieceImages[piece.type];
   return (
     <Image
-      src={`/${name}.svg`}
+      src={src}
       alt=""
       width={50}
       height={50}
