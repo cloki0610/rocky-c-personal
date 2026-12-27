@@ -32,7 +32,9 @@ export default function GlobalError({ error }: GlobalErrorProps) {
         }}
       >
         <title>Rocky.C - Something went wrong</title>
-        <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700 }}>Something went wrong</h1>
+        <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700 }}>
+          Something went wrong
+        </h1>
         <p style={{ margin: 0 }}>The site hit an unexpected problem.</p>
         <button
           type="button"
