@@ -1,14 +1,5 @@
-import type { ComponentType } from "react";
-
 import ButtonLink from "@/app/components/ui/ButtonLink";
-import { EmailIcon, GitHubIcon, InstagramIcon } from "@/app/components/icons";
 import { contacts } from "@/app/about/utils/constants";
-
-const contactIcons: Record<string, ComponentType> = {
-  Email: EmailIcon,
-  GitHub: GitHubIcon,
-  Instagram: InstagramIcon,
-};
 
 export default function ContactSection() {
   return (
@@ -27,20 +18,17 @@ export default function ContactSection() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            {contacts.map(({ label, href }, i) => {
-              const Icon = contactIcons[label];
-              return (
-                <ButtonLink
-                  key={label}
-                  href={href}
-                  external
-                  variant={i === 0 ? "light" : "outline-dark"}
-                >
-                  {Icon && <Icon />}
-                  {label}
-                </ButtonLink>
-              );
-            })}
+            {contacts.map(({ label, href, Icon }, i) => (
+              <ButtonLink
+                key={label}
+                href={href}
+                external
+                variant={i === 0 ? "light" : "outline-dark"}
+              >
+                <Icon />
+                {label}
+              </ButtonLink>
+            ))}
           </div>
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-[#3a322e] pt-6 text-sm text-[#b8a9a0]">
