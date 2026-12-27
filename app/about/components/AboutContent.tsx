@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   aboutAnimations,
@@ -90,13 +89,13 @@ export default function AboutContent() {
           hello? Get in touch.
         </p>
         <ul className="mt-5 flex flex-wrap gap-3">
-          {contacts.map(({ label, href, icon }) => (
+          {contacts.map(({ label, href, Icon }) => (
             <li key={label}>
               <a
                 href={href}
                 className="inline-flex min-h-12 items-center gap-3 rounded-lg border border-neutral-200 px-4 py-3 text-sm font-medium text-neutral-800 transition-colors hover:border-[#8d6e63] hover:bg-[#8d6e63]/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#72574d]"
               >
-                <Image src={icon} alt="" width={20} height={20} />
+                <Icon size={20} />
                 {label}
               </a>
             </li>
