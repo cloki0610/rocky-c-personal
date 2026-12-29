@@ -150,7 +150,6 @@ export const initWorld = (clsId: ClassId): World => {
     bullets: [],
     corpses: [],
     clearTimer: 0,
-    recorded: false,
     camera: clamp(player.x + player.size / 2 - VIEW_W / 2, 0, WORLD_W - VIEW_W),
   };
 };

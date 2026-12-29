@@ -2,17 +2,16 @@
 
 import { useRef, type ReactNode } from "react";
 import { TransitionRouter } from "next-transition-router";
+import useReducedMotion from "../hooks/useReducedMotion";
 import SiteMenu from "./SiteMenu";
 
 export default function PageTransition({ children }: { children: ReactNode }) {
   const content = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
 
   const fade = (next: () => void, entering: boolean) => {
     const element = content.current;
-    if (
-      !element ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (!element || reducedMotion) {
       next();
       return;
     }

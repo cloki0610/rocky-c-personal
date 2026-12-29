@@ -1,19 +1,22 @@
 "use client";
 import { useEffect, useState } from "react";
+import useReducedMotion from "../../hooks/useReducedMotion";
 
 const PUPIL_TRAVEL = 5;
 
 type Offset = { x: number; y: number };
 
+const CENTERED: Offset = { x: 0, y: 0 };
+
 /** Rocky the bear; its pupils follow the cursor unless reduced motion is on. */
 export default function BearMascot() {
-  const [offset, setOffset] = useState<Offset>({ x: 0, y: 0 });
+  const [offset, setOffset] = useState<Offset>(CENTERED);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion) return;
 
     const track = (event: MouseEvent) => {
-      if (reducedMotion.matches) return;
       const axis = (value: number, size: number) =>
         Math.round(
           Math.max(-1, Math.min(1, (value / size) * 2 - 1)) * PUPIL_TRAVEL,
@@ -22,17 +25,13 @@ export default function BearMascot() {
       const y = axis(event.clientY, window.innerHeight);
       setOffset((prev) => (prev.x === x && prev.y === y ? prev : { x, y }));
     };
-    const recenter = () => {
-      if (reducedMotion.matches) setOffset({ x: 0, y: 0 });
-    };
 
     window.addEventListener("mousemove", track);
-    reducedMotion.addEventListener("change", recenter);
     return () => {
       window.removeEventListener("mousemove", track);
-      reducedMotion.removeEventListener("change", recenter);
+      setOffset(CENTERED);
     };
-  }, []);
+  }, [reducedMotion]);
 
   return (
     <div className="relative flex aspect-square w-[340px] max-w-full items-center justify-center rounded-[40px] bg-sand">

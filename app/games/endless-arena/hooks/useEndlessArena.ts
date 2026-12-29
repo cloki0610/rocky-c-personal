@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
+import useBestScore from "@/app/games/hooks/useBestScore";
 import useBoardScale from "@/app/games/hooks/useBoardScale";
+import useGameLoop from "@/app/games/hooks/useGameLoop";
+import useRefresh from "@/app/games/hooks/useRefresh";
 import type {
   ArenaScreen,
   ClassId,
@@ -15,9 +18,8 @@ import useArenaControls from "./useArenaControls";
 export default function useEndlessArena(): UseEndlessArenaResult {
   const [screen, setScreen] = useState<ArenaScreen>("select");
   const world = useRef<World | null>(null);
-  const [, setTick] = useState(0);
+  const refresh = useRefresh();
   const [runId, setRunId] = useState(0);
-  const [best, setBest] = useState(0);
   const active = screen === "game";
   const { keys, resetKeys } = useArenaControls(active);
   const { boardRef, scale } = useBoardScale(VIEW_W, active);
@@ -32,30 +34,20 @@ export default function useEndlessArena(): UseEndlessArenaResult {
     [resetKeys],
   );
 
-  /* main loop */
-  useEffect(() => {
-    if (!active || !world.current) return;
-    let raf: number;
-    let last = performance.now();
-
-    const frame = (now: number) => {
+  useGameLoop(
+    (seconds, now) => {
       const w = world.current;
-      if (!w) return;
-      const dt = Math.min(0.05, (now - last) / 1000); // clamp after tab-switch
-      last = now;
-      step(w, keys.current, dt, now);
-      if (w.phase === "lost" && !w.recorded) {
-        w.recorded = true;
-        setBest((b) => Math.max(b, w.stage));
-      }
-      setTick((t) => t + 1);
-      const done = w.phase === "lost" && w.corpses.length === 0;
-      if (!done) raf = requestAnimationFrame(frame);
-    };
-
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [runId, active, keys]);
+      if (!w) return false;
+      step(w, keys.current, seconds, now);
+      refresh();
+      return w.phase !== "lost" || w.corpses.length > 0;
+    },
+    { enabled: active, runId },
+  );
+  const best = useBestScore(
+    world.current?.stage ?? 0,
+    world.current?.phase === "lost",
+  );
 
   const changeFighter = useCallback(() => setScreen("select"), []);
 

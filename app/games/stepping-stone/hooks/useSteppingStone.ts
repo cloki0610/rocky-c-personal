@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import useBestScore from "@/app/games/hooks/useBestScore";
+import useTimeout from "@/app/games/hooks/useTimeout";
 import type {
   Side,
   UseSteppingStoneResult,
@@ -17,21 +19,13 @@ import useSteppingStoneControls from "./useSteppingStoneControls";
 
 export default function useSteppingStone(): UseSteppingStoneResult {
   const [world, setWorld] = useState(initWorld);
-  const [best, setBest] = useState(0);
-
-  useEffect(() => {
-    if (world.phase === "gameover") setBest((b) => Math.max(b, world.furthest));
-  }, [world.phase, world.furthest]);
+  const best = useBestScore(world.furthest, world.phase === "gameover");
 
   /* the checkpoint toast is transient; clear it once it has had time to show */
-  useEffect(() => {
-    if (!world.justHealed) return;
-    const timer = setTimeout(
-      () => setWorld((w) => acknowledgeHeal(w)),
-      HEAL_TOAST_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [world.justHealed]);
+  const clearToast = useCallback(() => {
+    setWorld((w) => acknowledgeHeal(w));
+  }, []);
+  useTimeout(clearToast, HEAL_TOAST_MS, world.justHealed);
 
   const choose = useCallback((side: Side) => {
     setWorld((w) => chooseStone(w, side));

@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import useBestScore from "@/app/games/hooks/useBestScore";
 import useBoardScale from "@/app/games/hooks/useBoardScale";
+import useGameLoop from "@/app/games/hooks/useGameLoop";
+import useRefresh from "@/app/games/hooks/useRefresh";
 import type { UseBareboneTDResult, World } from "../interfaces/BareboneTDTypes";
 import { GRID_W } from "../utils/constants";
 import { initWorld, step } from "../utils/game";
@@ -15,52 +18,38 @@ export default function useBareboneTD(): UseBareboneTDResult {
   const [initialWorld] = useState(initWorld);
   const world = useRef<World>(initialWorld);
   const simNow = useRef(0);
-  const [, setTick] = useState(0);
-  const [best, setBest] = useState(0);
+  const [runId, setRunId] = useState(0);
+  const refresh = useRefresh();
   const { boardRef, scale } = useBoardScale(GRID_W);
-
-  const refresh = useCallback(() => setTick((t) => t + 1), []);
   const { resetControls, ...controls } = useTDControls({ world, refresh });
-  const speedRef = useRef(controls.speed);
 
-  useEffect(() => {
-    speedRef.current = controls.speed;
-  }, [controls.speed]);
-
-  /* main loop, driven by a simulated clock so speed-up affects everything uniformly */
-  useEffect(() => {
-    let raf: number;
-    let last = performance.now();
-
-    const frame = (real: number) => {
+  /* a simulated clock, so speed-up affects everything uniformly */
+  useGameLoop(
+    (seconds) => {
       const w = world.current;
-      const realDt = Math.min(0.05, (real - last) / 1000);
-      last = real;
-      const dt = realDt * speedRef.current;
+      const dt = seconds * controls.speed;
       simNow.current += dt * 1000;
       step(w, dt, simNow.current);
-      if (w.phase === "gameover" && !w.recorded) {
-        w.recorded = true;
-        setBest((b) => Math.max(b, w.wave));
-      }
-      setTick((t) => t + 1);
-      const done =
-        w.phase === "gameover" &&
-        w.impacts.length === 0 &&
-        w.projectiles.length === 0;
-      if (!done) raf = requestAnimationFrame(frame);
-    };
-
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+      refresh();
+      return (
+        w.phase !== "gameover" ||
+        w.impacts.length > 0 ||
+        w.projectiles.length > 0
+      );
+    },
+    { runId },
+  );
+  const best = useBestScore(
+    world.current.wave,
+    world.current.phase === "gameover",
+  );
 
   const restart = useCallback(() => {
     world.current = initWorld();
     simNow.current = 0;
     resetControls();
-    refresh();
-  }, [resetControls, refresh]);
+    setRunId((r) => r + 1);
+  }, [resetControls]);
 
   return {
     world: world.current,

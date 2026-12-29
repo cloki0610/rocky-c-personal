@@ -2,10 +2,10 @@
 
 import {
   motion,
-  useReducedMotion,
   type TargetAndTransition,
   type Transition,
 } from "framer-motion";
+import useReducedMotion from "@/app/hooks/useReducedMotion";
 import type { SSPlayerProps } from "../../interfaces/SteppingStoneTypes";
 import {
   FALL_DEPTH,

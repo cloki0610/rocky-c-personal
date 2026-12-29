@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import useReducedMotion from "@/app/hooks/useReducedMotion";
 import type {
   SSColumnProps,
   Side,

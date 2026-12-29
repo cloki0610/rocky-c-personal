@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import useReducedMotion from "@/app/hooks/useReducedMotion";
 import type { TSDebrisProps } from "../../interfaces/TowerStackTypes";
 import { STAGE_WIDTH } from "../../utils/game";
 import {

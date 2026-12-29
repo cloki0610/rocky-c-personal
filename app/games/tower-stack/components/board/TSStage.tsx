@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import useReducedMotion from "@/app/hooks/useReducedMotion";
 import OverlayBanner from "@/app/games/components/OverlayBanner";
 import ScaledStage from "@/app/games/components/ScaledStage";
 import type { TSStageProps, World } from "../../interfaces/TowerStackTypes";

@@ -95,7 +95,6 @@ export interface World {
   spawnQueue: EnemyKind[];
   spawnTimer: number;
   currentPlan: WavePlan | null;
-  recorded: boolean;
   prepTimer: number;
 }
 

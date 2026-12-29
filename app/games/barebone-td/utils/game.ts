@@ -67,7 +67,6 @@ export const initWorld = (): World => {
     spawnQueue: [],
     spawnTimer: 0,
     currentPlan: null,
-    recorded: false,
     prepTimer: PREP_TIME_MS,
   };
 };

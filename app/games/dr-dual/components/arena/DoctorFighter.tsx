@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
+import useReducedMotion from "@/app/hooks/useReducedMotion";
 import type { DoctorFighterProps } from "../../interfaces/DrDualTypes";
 import {
   BURN,
@@ -57,7 +57,7 @@ const TEAM = {
 } as const;
 
 export default function DoctorFighter({ fighter: f }: DoctorFighterProps) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion();
   const team = TEAM[f.id];
   const facingDeg = (f.facing * 180) / Math.PI;
   const { armDeg, lunge, reveal, trail } = swingPose(f.swing, reduceMotion);
