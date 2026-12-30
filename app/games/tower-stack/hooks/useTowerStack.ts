@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import useBestScore from "@/app/games/hooks/useBestScore";
-import useBoardScale from "@/app/games/hooks/useBoardScale";
-import useGameLoop from "@/app/games/hooks/useGameLoop";
+import useBestScore from "@/app/hooks/useBestScore";
+import useBoardScale from "@/app/hooks/useBoardScale";
+import useGameLoop from "@/app/hooks/useGameLoop";
 import type { UseTowerStackResult } from "../interfaces/TowerStackTypes";
 import {
   STAGE_WIDTH,

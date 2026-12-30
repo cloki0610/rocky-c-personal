@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import useKeyDown from "@/app/games/hooks/useKeyDown";
+import useKeyDown from "@/app/hooks/useKeyDown";
 import { normalizeKey } from "@/app/games/utils/keyboard";
 import type { Side } from "../interfaces/SteppingStoneTypes";
 import { sideForKey } from "../utils/keyboard";

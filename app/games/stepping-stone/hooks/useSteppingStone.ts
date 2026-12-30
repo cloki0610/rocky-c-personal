@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import useBestScore from "@/app/games/hooks/useBestScore";
-import useTimeout from "@/app/games/hooks/useTimeout";
+import useBestScore from "@/app/hooks/useBestScore";
+import useTimeout from "@/app/hooks/useTimeout";
 import type {
   Side,
   UseSteppingStoneResult,

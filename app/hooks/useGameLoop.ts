@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { GameFrame, UseGameLoopOptions } from "../interfaces/GamesTypes";
+import type {
+  GameFrame,
+  UseGameLoopOptions,
+} from "@/app/games/interfaces/GamesTypes";
 
 /* longest reported frame, so a tab switch does not make the game jump ahead */
 const MAX_FRAME_SECONDS = 0.05;

@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import useBestScore from "@/app/games/hooks/useBestScore";
-import useBoardScale from "@/app/games/hooks/useBoardScale";
-import useGameLoop from "@/app/games/hooks/useGameLoop";
-import useRefresh from "@/app/games/hooks/useRefresh";
+import useBestScore from "@/app/hooks/useBestScore";
+import useBoardScale from "@/app/hooks/useBoardScale";
+import useGameLoop from "@/app/hooks/useGameLoop";
+import useRefresh from "@/app/hooks/useRefresh";
 import type { UseBareboneTDResult, World } from "../interfaces/BareboneTDTypes";
 import { GRID_W } from "../utils/constants";
 import { initWorld, step } from "../utils/game";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import useGameLoop from "@/app/games/hooks/useGameLoop";
-import useRefresh from "@/app/games/hooks/useRefresh";
+import useGameLoop from "@/app/hooks/useGameLoop";
+import useRefresh from "@/app/hooks/useRefresh";
 import type { UseDualGameLoopOptions } from "../interfaces/DrDualTypes";
 import { aiStep, createBrain } from "../utils/ai";
 import { AI_PROFILES } from "../utils/constants";

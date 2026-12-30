@@ -5,7 +5,7 @@ import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
 } from "react";
-import useKeyDown from "@/app/games/hooks/useKeyDown";
+import useKeyDown from "@/app/hooks/useKeyDown";
 import type {
   AbilityKey,
   ClickMarker,

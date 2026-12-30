@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { UseBoardScaleResult } from "../interfaces/GamesTypes";
+import type { UseBoardScaleResult } from "@/app/games/interfaces/GamesTypes";
 
 /**
  * Scales a fixed-width board to fit its container: attach `boardRef` to the

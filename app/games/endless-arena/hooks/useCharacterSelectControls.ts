@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import useKeyDown from "@/app/games/hooks/useKeyDown";
+import useKeyDown from "@/app/hooks/useKeyDown";
 import type {
   ClassId,
   UseCharacterSelectControlsResult,

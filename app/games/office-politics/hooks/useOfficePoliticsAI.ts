@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import useTimeout from "@/app/games/hooks/useTimeout";
+import useTimeout from "@/app/hooks/useTimeout";
 import { chooseAiAction, playAiAction } from "../utils/ai";
 import type { PoliticsGame } from "../utils/game";
 import type {

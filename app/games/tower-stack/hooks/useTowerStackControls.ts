@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import useKeyDown from "@/app/games/hooks/useKeyDown";
+import useKeyDown from "@/app/hooks/useKeyDown";
 import { normalizeKey } from "@/app/games/utils/keyboard";
 import type { Phase } from "../interfaces/TowerStackTypes";
 import { RESTART_KEY, isDropKey } from "../utils/keyboard";
