@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import useBoardScale from "@/app/games/hooks/useBoardScale";
+import useBoardScale from "@/app/hooks/useBoardScale";
 import type {
   Difficulty,
   DualScreen,

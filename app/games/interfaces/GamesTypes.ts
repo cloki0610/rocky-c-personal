@@ -17,6 +17,16 @@ export interface UseHeldKeysResult {
   resetKeys: () => void;
 }
 
+/* one animation frame: seconds since the last one (capped) and the frame's
+   timestamp in milliseconds; return false to end the loop */
+export type GameFrame = (seconds: number, now: number) => boolean | void;
+
+export interface UseGameLoopOptions {
+  enabled?: boolean;
+  /* a new value restarts the loop, including one that has ended */
+  runId?: number;
+}
+
 export interface UseBoardScaleResult {
   boardRef: RefObject<HTMLDivElement | null>;
   scale: number;

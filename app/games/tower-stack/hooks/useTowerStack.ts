@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import useBoardScale from "@/app/games/hooks/useBoardScale";
+import { useCallback, useState } from "react";
+import useBestScore from "@/app/hooks/useBestScore";
+import useBoardScale from "@/app/hooks/useBoardScale";
+import useGameLoop from "@/app/hooks/useGameLoop";
 import type { UseTowerStackResult } from "../interfaces/TowerStackTypes";
 import {
   STAGE_WIDTH,
@@ -15,29 +17,13 @@ import useTowerStackControls from "./useTowerStackControls";
 
 export default function useTowerStack(): UseTowerStackResult {
   const [world, setWorld] = useState(initWorld);
-  const [best, setBest] = useState(0);
   const { boardRef, scale } = useBoardScale(STAGE_WIDTH);
-  const playing = world.phase === "playing";
-  const height = score(world);
-
-  useEffect(() => {
-    if (world.phase === "gameover") setBest((b) => Math.max(b, height));
-  }, [world.phase, height]);
+  const best = useBestScore(score(world), world.phase === "gameover");
 
   /* slide the slab every animation frame while a run is in progress */
-  useEffect(() => {
-    if (!playing) return;
-    let raf: number;
-    let last = performance.now();
-    const frame = (now: number) => {
-      const seconds = (now - last) / 1000;
-      last = now;
-      setWorld((w) => tick(w, seconds));
-      raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
+  useGameLoop((seconds) => setWorld((w) => tick(w, seconds)), {
+    enabled: world.phase === "playing",
+  });
 
   /* the one game action: start from the ready screen, otherwise drop */
   const act = useCallback(() => {

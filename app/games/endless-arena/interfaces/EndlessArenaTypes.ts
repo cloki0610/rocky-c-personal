@@ -144,7 +144,6 @@ export interface World extends StageEnemies {
   bullets: Bullet[];
   corpses: Particle[];
   clearTimer: number;
-  recorded: boolean;
   camera: number;
 }
 

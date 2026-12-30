@@ -1,6 +1,6 @@
 "use client";
 
-import useHeldKeys from "@/app/games/hooks/useHeldKeys";
+import useHeldKeys from "@/app/hooks/useHeldKeys";
 import type { UseHeldKeysResult } from "@/app/games/interfaces/GamesTypes";
 import { TRACKED_KEYS } from "../utils/constants";
 

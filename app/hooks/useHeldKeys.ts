@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import type { KeyState, UseHeldKeysResult } from "../interfaces/GamesTypes";
-import { normalizeKey } from "../utils/keyboard";
+import type {
+  KeyState,
+  UseHeldKeysResult,
+} from "@/app/games/interfaces/GamesTypes";
+import { normalizeKey } from "@/app/games/utils/keyboard";
 
 /**
  * Tracks which of `trackedKeys` are held while `enabled`, in a ref so key

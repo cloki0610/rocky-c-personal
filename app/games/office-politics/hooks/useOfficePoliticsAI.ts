@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import useTimeout from "@/app/hooks/useTimeout";
 import { chooseAiAction, playAiAction } from "../utils/ai";
 import type { PoliticsGame } from "../utils/game";
 import type {
@@ -22,17 +23,14 @@ export default function useOfficePoliticsAI(
   const isComputerTurn =
     !game.gameOver && controllers[game.currentPlayer] === "computer";
 
-  useEffect(() => {
-    if (!isComputerTurn) return;
-    const timer = window.setTimeout(() => {
-      const action = chooseAiAction(game);
-      if (action)
-        setGame((previous) =>
-          previous === game ? playAiAction(previous, action) : previous,
-        );
-    }, AI_TURN_DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [game, isComputerTurn, setGame]);
+  const playTurn = useCallback(() => {
+    const action = chooseAiAction(game);
+    if (action)
+      setGame((previous) =>
+        previous === game ? playAiAction(previous, action) : previous,
+      );
+  }, [game, setGame]);
+  useTimeout(playTurn, AI_TURN_DELAY_MS, isComputerTurn);
 
   return {
     controllers,
