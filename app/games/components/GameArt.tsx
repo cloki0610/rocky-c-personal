@@ -146,6 +146,27 @@ const artwork: Record<GameArtKey, Artwork> = {
       </>
     ),
   },
+  "echo-pads": {
+    background: "#3b2f5c",
+    art: (
+      <>
+        <rect x="82" y="6" width="36" height="36" rx="8" fill="#9fd8b0" />
+        <rect x="124" y="42" width="36" height="36" rx="8" fill="#9fc4e8" />
+        <rect x="82" y="78" width="36" height="36" rx="8" fill="#e9b872" />
+        <rect x="40" y="42" width="36" height="36" rx="8" fill="#f2f0e6" />
+        <circle
+          cx="58"
+          cy="60"
+          r="28"
+          fill="none"
+          stroke="#f2f0e6"
+          strokeWidth="2"
+          strokeDasharray="4 6"
+        />
+        <circle cx="100" cy="60" r="8" fill="#c9b2e8" />
+      </>
+    ),
+  },
 };
 
 /** Cover for a game, also drawn on its share image. */

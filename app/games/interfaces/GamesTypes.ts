@@ -7,7 +7,8 @@ export type GameArtKey =
   | "barebone-td"
   | "stepping-stone"
   | "dr-dual"
-  | "tower-stack";
+  | "tower-stack"
+  | "echo-pads";
 
 /* keys currently held down, keyed by normalized key name */
 export type KeyState = Partial<Record<string, boolean>>;

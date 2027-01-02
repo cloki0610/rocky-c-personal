@@ -13,8 +13,9 @@ Rocky.C is a personal website and playground for frontend prototypes. It uses Ne
 - `/games/stepping-stone`: an endless bridge-crossing game where the player picks the stable top or bottom stone, loses health on wrong guesses, and heals at checkpoints every ten stones.
 - `/games/dr-dual`: a best-of-three Doctor Fighter mirror duel against a computer opponent (Easy/Normal/Hard). The mouse moves and attacks; Q/W/E/R cast abilities toward the cursor. Only player-vs-computer exists; the engine is player-agnostic so a local two-player mode can reuse it.
 - `/games/tower-stack`: a one-button timing game where a slab slides across the top of a tower; dropping it trims any overhang, a miss ends the run, and three perfect drops in a row widen the tower again.
+- `/games/echo-pads`: a memory game where four pads light up in a growing sequence that the player repeats; a wrong pad costs one of three lives and replays the sequence, and every fifth cleared round restores a life.
 
-The application currently has no API routes, database, authentication, or saved game persistence. Office Politics state, the Barebone TD best-wave score, the Stepping Stone best distance, the Dr. Dual win/loss record, and the Tower Stack best height live in React memory and reset on reload.
+The application currently has no API routes, database, authentication, or saved game persistence. Office Politics state, the Barebone TD best-wave score, the Stepping Stone best distance, the Dr. Dual win/loss record, the Tower Stack best height, and the Echo Pads best round count live in React memory and reset on reload.
 
 ## Project map
 
@@ -127,6 +128,17 @@ The application currently has no API routes, database, authentication, or saved 
 | `app/games/tower-stack/utils/game.test.mjs`                    | Node regression tests for the stacking engine                                                                                                                                                                                                                                              |
 | `app/games/tower-stack/utils/keyboard.ts`                      | Drop and restart key bindings                                                                                                                                                                                                                                                              |
 | `app/games/tower-stack/interfaces/TowerStackTypes.ts`          | World, block, debris, drop result, and component prop types                                                                                                                                                                                                                                |
+| `app/games/echo-pads/page.tsx`                                 | Client-rendered memory page composing the header, board, overlays, and control hints from the game hook                                                                                                                                                                                    |
+| `app/games/echo-pads/layout.tsx`                               | Server layout with route metadata and the scrollable full-height game frame                                                                                                                                                                                                                |
+| `app/games/echo-pads/components/board/`                        | `ScaledStage` board with the four pads (arrow symbols, lit and press flashes), centre prompt, ready banner, and live status                                                                                                                                                                |
+| `app/games/echo-pads/components/hud/`                          | Header with rounds/best, life pips, tempo meter, control hints, and the game-over dialog                                                                                                                                                                                                   |
+| `app/games/echo-pads/hooks/useEchoPads.ts`                     | World state and playback beats on `useTimeout`; composes `useEchoPadsControls` and `useBoardScale`                                                                                                                                                                                         |
+| `app/games/echo-pads/hooks/useEchoPadsControls.ts`             | Player controls: arrows/WASD press pads, Space/Enter start, Enter restarts after the last life                                                                                                                                                                                             |
+| `app/games/echo-pads/utils/constants.ts`                       | Stage size, press-flash duration, and each pad's name, arrow, keys, colours, and position                                                                                                                                                                                                  |
+| `app/games/echo-pads/utils/game.ts`                            | Lives, heal and tempo constants, playback beats, pad presses, round clears, misses, and game over                                                                                                                                                                                          |
+| `app/games/echo-pads/utils/game.test.mjs`                      | Node regression tests for the memory engine                                                                                                                                                                                                                                                |
+| `app/games/echo-pads/utils/keyboard.ts`                        | Pad, start, and restart key bindings                                                                                                                                                                                                                                                       |
+| `app/games/echo-pads/interfaces/EchoPadsTypes.ts`              | World, pad, press result, pad style, and component prop types                                                                                                                                                                                                                              |
 | `public/`                                                      | Not present; create it only for files that need a fixed URL. Import images from the code instead (see conventions)                                                                                                                                                                         |
 
 ## Development and verification
@@ -148,6 +160,7 @@ node --test app/games/office-politics/utils/ai.test.mjs   # Office Politics comp
 node --test app/games/stepping-stone/utils/game.test.mjs  # Stepping Stone engine regression tests
 node --test app/games/dr-dual/utils/game.test.mjs         # Dr. Dual engine regression tests
 node --test app/games/tower-stack/utils/game.test.mjs     # Tower Stack engine regression tests
+node --test app/games/echo-pads/utils/game.test.mjs       # Echo Pads engine regression tests
 npm run build                                             # Production compilation and static generation
 npm run start                                             # Serve the completed production build
 ```
@@ -227,6 +240,16 @@ Keep `game.ts`, its tests, and the control hints consistent when changing rules.
 - A drop within `PERFECT_TOLERANCE` (4px) of the block below snaps into place and adds to the combo. Every `PERFECT_STREAK` (3) consecutive perfect drops widens the new block by `GROW_AMOUNT`, never beyond the base width or off the stage.
 - Any other overlapping drop keeps only the overlap, resets the combo, and turns the overhang into debris. A drop with no overlap ends the run without adding a block.
 - The score is the number of blocks above the base. The best height is kept in React memory only.
+
+## Echo Pads invariants
+
+Keep `game.ts`, its tests, the control hints, and the board's status text consistent when changing rules.
+
+- Four pads (Up, Right, Down, Left) each have their own colour, arrow symbol, and keys, so colour is never the only cue. The run starts in `ready` with three lives; starting adds the first random pad.
+- Playback (`showing`) moves in half-beats: an even `beat` is a pause (the first one longer, `LEAD_MS`), an odd `beat` lights one pad. Pads flash faster as the sequence grows, down to `MIN_FLASH_MS`. `advanceShow` takes the beat it was scheduled for and ignores stale calls; after the last pad the phase becomes `input`.
+- Presses only count in `input`. Repeating the whole sequence clears the round, adds one random pad, and plays the longer sequence back. A wrong pad costs one life and replays the same sequence from the start; at zero lives the run ends.
+- Every `HEAL_EVERY` (5) cleared rounds restores one life, never above `MAX_LIVES` (3).
+- The score is the number of cleared rounds. The best score is kept in React memory only. The engine takes an injectable random source so tests can fix the sequence.
 
 ## Change conventions
 

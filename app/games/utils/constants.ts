@@ -56,6 +56,15 @@ export const games: GameEntry[] = [
     art: "tower-stack",
     addedOn: "2026-12-26",
   },
+  {
+    name: "Echo Pads",
+    description:
+      "Four pads light up in a growing sequence — watch, then play it back from memory. The tempo rises every round, and three slips end the run.",
+    href: "/games/echo-pads",
+    tags: ["Memory", "Keyboard or tap"],
+    art: "echo-pads",
+    addedOn: "2027-01-02",
+  },
 ];
 
 export const gamesAnimations = {
